@@ -238,7 +238,7 @@ const $=s=>document.querySelector(s),now=()=>performance.now();
 const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FLAT=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const NAT=[0,2,4,5,7,9,11],ALL=[1,2,3,4,5,6],MARKED=[3,5,7,9,12,15,17,19,21,24],INLAY=[3,5,7,9,15,17,19,21],DBL=[12,24];
 const TUN={std:{n:'Standard – E A D G B E',m:[64,59,55,50,45,40]},half:{n:'Halvton ner – Eb Ab Db Gb Bb Eb',m:[63,58,54,49,44,39]},dropd:{n:'Drop D – D A D G B E',m:[64,59,55,50,45,38]},dadgad:{n:'DADGAD',m:[62,57,55,50,45,38]},openg:{n:'Open G – D G D G B D',m:[62,59,55,50,43,38]},opend:{n:'Open D – D A D F# A D',m:[62,57,54,50,45,38]}};
-const MODES={name:'Namnge noten',find:'Hitta noten',mem:'Minnesquiz',fret:'Bandquiz',scale:'Skalor',chord:'Ackord'};
+const MODES={name:'Namnge noten',find:'Hitta noten',scale:'Skalor',chord:'Ackord'};
 const SCALES=[['ionian','Jonisk (dur)','1 2 3 4 5 6 7'],['dorian','Dorisk','1 2 b3 4 5 6 b7'],['phrygian','Frygisk','1 b2 b3 4 5 b6 b7'],['lydian','Lydisk','1 2 3 #4 5 6 7'],
  ['mixolydian','Mixolydisk','1 2 3 4 5 6 b7'],['aeolian','Eolisk (ren moll)','1 2 b3 4 5 b6 b7'],['locrian','Lokrisk','1 b2 b3 4 b5 b6 b7'],
  ['majpent','Durpentatonisk','1 2 3 5 6'],['minpent','Mollpentatonisk','1 b3 4 5 b7'],['majblues','Durblues','1 2 b3 3 5 6'],['minblues','Mollblues','1 b3 4 b5 5 b7'],
@@ -699,7 +699,7 @@ function renderStats(){renderGoals();let T={n:0,ok:0,t:0};
  $('#weak').innerHTML=w.length?w.map(([k,c])=>{const[s,f]=P(k);return`<li><span>Sträng ${s} · ${f?'band '+f:'lös'} (${dn(pcOf(s,f))})</span><span>${pct(c.ok,c.n)} · ${c.ok?sec(spd(c)):'–'}</span></li>`}).join(''):'<li class="hint">Inga svaga positioner ännu – minst tre svar per position behövs, och de visas när du är långsammare än målet eller svarar fel.</li>';
  $('#practiceWeak').hidden=!w.length;
  $('#nbars').innerHTML=[...Array(12).keys()].map(p=>{const c=stats.p[p],a=c&&c.n?c.ok/c.n:0;return`<div class="br"><span>${dn(p)}</span><div><i style="width:${Math.round(a*100)}%;background:hsl(${accHue(a)} 55% 42%)"></i></div><span>${c?pct(c.ok,c.n)+' · '+c.n:'–'}</span></div>`}).join('');
- const be=Object.entries(stats.best);$('#best').innerHTML=be.length?be.map(([k,b])=>{const[m,l]=k.split('-');return`<li><span>${MODES[m]} · ${slab(l)}</span><span>${l[0]==='c'?`${sec(b.a)} per svar · ${pct(b.ok,b.n)}`:`${b.ok} rätt · ${pct(b.ok,b.n)}`}</span></li>`}).join(''):'<li class="hint">Kör ett tidsatt pass eller ett pass med 30, 50 eller 100 noter för att sätta rekord.</li>'}
+ const be=Object.entries(stats.best).filter(([k])=>MODES[k.split('-')[0]]);$('#best').innerHTML=be.length?be.map(([k,b])=>{const[m,l]=k.split('-');return`<li><span>${MODES[m]} · ${slab(l)}</span><span>${l[0]==='c'?`${sec(b.a)} per svar · ${pct(b.ok,b.n)}`:`${b.ok} rätt · ${pct(b.ok,b.n)}`}</span></li>`}).join(''):'<li class="hint">Kör ett tidsatt pass eller ett pass med 30, 50 eller 100 noter för att sätta rekord.</li>'}
 $('#hmode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){HM=b.dataset.v;renderStats()}};
 $('#dmode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){DM=b.dataset.v;renderStats()}};
 $('#practiceWeak').onclick=()=>{if(weakKeys.length){setRegion(weakKeys);location.hash='ova'}};
@@ -708,7 +708,7 @@ $('#reset').onclick=e=>{if(now()-resetArm<4000){stats={m:{},c:{},p:{},best:{},da
 /* diagnostiska test */
 const TB=[{id:'nat20',n:'Stamtoner · 20 frågor',mode:'name',notes:'nat',reg:'all',kind:'count',amt:20},{id:'all20',n:'Alla noter · 20 frågor',mode:'name',notes:'all',reg:'all',kind:'count',amt:20},
  {id:'nat60',n:'Stamtoner · 60 sekunder',mode:'name',notes:'nat',reg:'all',kind:'time',amt:60},{id:'find60',n:'Hitta noten · 60 sekunder',mode:'find',notes:'nat',reg:'all',kind:'time',amt:60}];
-const allTests=()=>[...TB,...cfg.tests];
+const allTests=()=>[...TB,...cfg.tests.filter(t=>MODES[t.mode])];
 const tNotes=d=>d.notes==='nat'?[...NAT]:d.notes==='all'?[...Array(12).keys()]:d.notes;
 const tReg=d=>d.reg==='all'?rect(ALL,0,12):d.reg;
 const tDesc=d=>`${MODES[d.mode]} · ${d.notes==='nat'?'stamtoner':d.notes==='all'?'alla noter':d.notes.length+' noter'} · ${d.reg==='all'?'hela halsen, band 0–12':d.reg.length+' positioner'} · ${d.kind==='count'?d.amt+' frågor, mäter tiden':d.amt+' sekunder, räknar rätt svar'}`;
@@ -744,7 +744,7 @@ function renderTests(){const l=lastTest(),ds=l?Math.floor((Date.now()-l)/864e5):
   if(h.length<2){el.innerHTML='';continue}
   chart(el,h.map(r=>({l:dlab(r.d),y:d.kind==='count'?r.a/1000:r.ok})),d.kind==='count'?{h:130,goal:cfg.goalSpd,fmt:v=>v.toFixed(1).replace('.',',')+' s',floor:0,label:'Snittid per svar'}:{h:130,fmt:v=>Math.round(v)+'',floor:0,label:'Antal rätt'})}
  $('#tinfo').textContent=`Testet använder ditt nuvarande övningsområde (${regCells().length} positioner) och notval (${cfg.notes.length} av 12 noter). Ändra dem under Område först om du vill.`;
- $('#tmode').innerHTML=[['name','Namnge noten'],['find','Hitta noten'],['mem','Minnesquiz']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${TC.mode===v}">${n}</button>`).join('');
+ $('#tmode').innerHTML=[['name','Namnge noten'],['find','Hitta noten']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${TC.mode===v}">${n}</button>`).join('');
  $('#tkind').innerHTML=[['count-10','10 frågor'],['count-20','20 frågor'],['count-30','30 frågor'],['time-30','30 s'],['time-60','60 s'],['time-120','2 min']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${TC.kind===v}">${n}</button>`).join('');
  $('#tevery').innerHTML=[[0,'Av'],[3,'Var 3:e dag'],[7,'En gång i veckan'],[14,'Varannan vecka']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${cfg.testEvery===v}">${n}</button>`).join('')}
 $('#v-test').addEventListener('click',e=>{const r=e.target.closest('[data-run]'),dl=e.target.closest('[data-tdel]');
@@ -766,7 +766,7 @@ const SETS=[['tun','Stämning','select',Object.entries(TUN).map(([k,v])=>[k,v.n]
  ['chTones','Ackord: toner att hitta','multi',[['1','1'],['3','3'],['5','5'],['7','7'],['6','6'],['sus','2/4 (sus)']]],['chDir','Ackord: arpeggio riktning','seg',[['up','Stigande'],['down','Fallande'],['alt','Växla']]],
  ['chFrom','Ackord: arpeggio startsteg','seg',[['1','1'],['3','3'],['5','5'],['7','7']]],['chRoots','Ackord: visa ackordens grundtoner','tog'],
  ['scDir','Skalor: riktning','seg',[['up','Stigande'],['down','Fallande'],['alt','Växla']]],['scStr','Skalor: strängar','seg',[['all','Hela halsen'],['one','En sträng i taget']]],['scRoots','Skalor: visa grundtonerna som referens','tog'],
- ['keyStart','Notknapparnas ordning','seg',[['C','Börja på C'],['A','Börja på A']]],['delay','Hur länge rätt svar visas','seg',[[1,'Kort'],[2,'Normal'],[3,'Lång']]],['findAll','Hitta noten: hitta alla positioner i området (av = räcker med en)','tog'],['dir','Bandquiz: börja från','seg',[['rand','Slumpa'],['thin','Tunnaste'],['thick','Tjockaste']]],
+ ['keyStart','Notknapparnas ordning','seg',[['C','Börja på C'],['A','Börja på A']]],['delay','Hur länge rätt svar visas','seg',[[1,'Kort'],[2,'Normal'],[3,'Lång']]],['findAll','Hitta noten: hitta alla positioner i området (av = räcker med en)','tog'],
  ['goalAcc','Mål för träffsäkerhet','seg',[[90,'90 %'],[95,'95 %'],[98,'98 %']]],['goalSpd','Mål för snabbhet (sekunder per svar)','seg',[[1,'1 s'],[1.5,'1,5 s'],[2,'2 s'],[3,'3 s']]],['sound','Ljud när du svarar','tog'],['vol','Volym','range'],['test','Testa ljudet','btn']];
 $('#bcopy').onclick=async()=>{const t=JSON.stringify(snap());try{await navigator.clipboard.writeText(t);$('#bmsg').textContent='Kopierat – klistra in och spara texten någonstans.'}catch(e){$('#bpaste').value=t;$('#bpaste').select();$('#bmsg').textContent='Kunde inte kopiera automatiskt – texten är markerad i rutan ovan, kopiera den själv.'}};
 $('#brest').onclick=()=>{try{const d=JSON.parse($('#bpaste').value);if(!d||!d.cfg||!d.stats)throw 0;applyState(d);save();$('#bpaste').value='';$('#bmsg').textContent='Återställt.'}catch(e){$('#bmsg').textContent='Det där ser inte ut som en säkerhetskopia från appen.'}};
