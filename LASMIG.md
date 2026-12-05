@@ -19,6 +19,7 @@
 I appen sparas allt på enheten. Gör gärna en säkerhetskopia ibland.
 
 ## Uppdatera
-Ladda upp den nya index.html till samma ställe och skriv över den gamla – det är den enda fil som ändras. Appen hämtar den nya versionen nästa gång den startas med internet.
+Claude lägger upp nya versioner direkt i det här repositoryt. Appen hämtar dem automatiskt nästa gång den startas med internet.
+Om du någon gång vill göra det själv: ladda upp den nya index.html hit och skriv över den gamla – det är den enda fil som ändras.
 
 Tips: iOS låter inte webbappar låsa skärmriktningen – använd rotationslåset i Kontrollcenter om du vill hålla kvar liggande läge.
