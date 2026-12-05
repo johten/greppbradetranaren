@@ -200,12 +200,13 @@ th{font:600 16px "Barlow Condensed";color:var(--mute)}tr.tot td{font-weight:600;
  <h2>Statistik</h2><p class="lead">Sparas i den här webbläsaren. Målen ändrar du under Inställningar.</p>
  <div class="grid2" id="goals"></div>
  <div class="panel" style="margin-top:14px"><div class="row" style="margin-top:0"><h3 style="margin:0">Karta per position</h3><div class="chips" id="hmode"></div></div>
+  <div class="chips" id="hsrc" style="margin-bottom:8px"></div>
   <div class="legend" id="hleg"></div>
   <div class="bwrap" id="hboard"></div><p class="hint" id="hdet">Tryck på en position för detaljer.</p></div>
  <div class="panel"><div class="row" style="margin-top:0"><h3 style="margin:0">Utveckling per dag</h3><div class="chips" id="dmode"></div></div><div id="dchart"></div></div>
  <div class="panel"><div class="scroll"><table id="stab"></table></div></div>
  <div class="grid2">
-  <div class="panel"><h3>Svagaste positioner</h3><p class="hint">Där du oftast svarar fel eller är långsammast.</p><ul class="weak" id="weak"></ul><button class="btn" id="practiceWeak">Öva på dessa</button></div>
+  <div class="panel"><h3>Svagaste positioner</h3><p class="hint">Där du oftast svarar fel eller är långsammast, i det läge du valt för kartan.</p><ul class="weak" id="weak"></ul><button class="btn" id="practiceWeak">Öva på dessa</button></div>
   <div class="panel"><h3>Per not</h3><div class="bars" id="nbars"></div></div>
  </div>
  <div class="panel" style="margin-top:14px"><h3>Rekord i tidsatta pass</h3><ul class="weak" id="best"></ul><button class="btn ghost" id="reset">Nollställ statistik</button></div>
@@ -271,7 +272,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const DEF=()=>({tun:'std',frets:15,lefty:false,orient:'auto',sound:true,vol:.7,acc:'rand',choices:0,findAll:true,smart:true,zoom:true,dir:'rand',delay:2,cnt:0,scName:'ionian',scFrom:0,scShow:5,chKind:'arp',chKey:7,chProg:'251',chCustom:'ii7 V7 Imaj7 vi7',chUser:[],chTones:['1','3','5','7','sus','6'],chDir:'up',chFrom:'1',chRoots:true,scRoot:9,scDir:'up',scStr:'all',scRoots:true,keyStart:'C',goalAcc:95,goalSpd:2,testEvery:7,tests:[],len:0,mode:'name',names:false,region:rect(ALL,0,12),notes:[0,1,2,3,4,5,6,7,8,9,10,11],presets:[]});
 let cfg,stats,LASTTS=0;
 function norm(d){d=d||{};cfg={...DEF(),...(d.cfg||{})};stats={m:{},c:{},p:{},best:{},days:{},tests:{},...(d.stats||{})};
- stats.days=stats.days||{};stats.tests=stats.tests||{};for(const m in MODES)stats.m[m]=stats.m[m]||{n:0,ok:0,t:0};
+ stats.days=stats.days||{};stats.tests=stats.tests||{};stats.cm=stats.cm||{};for(const m in MODES)stats.m[m]=stats.m[m]||{n:0,ok:0,t:0};
  cfg.frets=12;if(!TUN[cfg.tun])cfg.tun='std';if(!MODES[cfg.mode])cfg.mode='name';if(!Array.isArray(cfg.region))cfg.region=rect(ALL,0,12);if(!Array.isArray(cfg.notes)||!cfg.notes.length)cfg.notes=[...Array(12).keys()];if(!Array.isArray(cfg.presets))cfg.presets=[];if(!Array.isArray(cfg.tests))cfg.tests=[];if(!Array.isArray(cfg.chUser))cfg.chUser=[];if(!Array.isArray(cfg.chTones)||!cfg.chTones.length)cfg.chTones=['1','3','5','7','sus','6'];LASTTS=d.ts||0}
 try{norm(JSON.parse(localStorage.getItem('gnt-v1')||'{}'))}catch(e){norm({})}
 let REG=new Set(cfg.region);
@@ -467,7 +468,7 @@ function newQ(){
    if(m==='name'&&cfg.choices){const pool=(cfg.notes.length>=cfg.choices?cfg.notes:[...Array(12).keys()]).filter(p=>p!==pc).sort(()=>Math.random()-.5);G.opts=[pc,...pool.slice(0,cfg.choices-1)].sort((a,b)=>a-b)}}}
  G.t0=now();if(G.paused)G.pauseAt=G.t0;fb('');renderPlay()}
 function record(mode,ok,dt,pc,s,f){dt=Math.min(dt,15000);const M=stats.m[mode];M.n++;if(ok)M.ok++;M.t+=dt;
- if(s){const c=stats.c[K(s,f)]||(stats.c[K(s,f)]={n:0,ok:0,t:0});c.n++;c.t+=dt;c.r=c.r==null?(ok?1:0):c.r*.7+(ok?.3:0);if(ok){c.ok++;c.e=c.e==null?dt:c.e*.7+dt*.3}}
+ if(s){const upd=c=>{c.n++;c.t+=dt;c.r=c.r==null?(ok?1:0):c.r*.7+(ok?.3:0);if(ok){c.ok++;c.e=c.e==null?dt:c.e*.7+dt*.3}};const k=K(s,f);upd(stats.c[k]||(stats.c[k]={n:0,ok:0,t:0}));const cm=stats.cm[mode]||(stats.cm[mode]={});upd(cm[k]||(cm[k]={n:0,ok:0,t:0}))}
  const dk=dkey(Date.now()),dd=stats.days[dk]||(stats.days[dk]={n:0,ok:0,t:0});dd.n++;dd.t+=dt;if(ok)dd.ok++;
  const p=stats.p[pc]||(stats.p[pc]={n:0,ok:0});p.n++;if(ok)p.ok++;
  const S=G.sess;S.n++;S.t+=dt;if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
@@ -672,7 +673,8 @@ function chart(host,pts,o){const W=Math.max(260,host.clientWidth||600),H=o.h||17
  h+=`<polyline points="${pts.map((p,i)=>X(i)+','+Y(p.y)).join(' ')}" class="cline"/>`+pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4" class="cd"><title>${esc(p.l)}: ${o.fmt(p.y)}</title></circle>`).join('');
  h+=`<text x="${pl}" y="${H-6}" class="cx">${esc(pts[0].l)}</text><text x="${W-pr}" y="${H-6}" class="cx" text-anchor="end">${esc(pts[pts.length-1].l)}</text>`;
  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto" role="img" aria-label="${esc(o.label||'Diagram')}">${h}</svg>`}
-let weakKeys=[],resetArm=0,HM='spd',DM='spd';
+let weakKeys=[],resetArm=0,HM='spd',DM='spd',HS='all';
+const csrc=()=>HS==='all'?stats.c:(stats.cm[HS]||{});
 function renderGoals(){const ks=[];for(let i=0;i<7;i++)ks.push(dkey(Date.now()-i*864e5));let w={n:0,ok:0,t:0};for(const k of ks){const d=stats.days[k];if(d){w.n+=d.n;w.ok+=d.ok;w.t+=d.t}}
  let T={n:0,ok:0,t:0};for(const m in MODES){T.n+=stats.m[m].n;T.ok+=stats.m[m].ok;T.t+=stats.m[m].t}
  const src=w.n?w:T,acc=src.n?100*src.ok/src.n:0,sp=src.n?src.t/src.n/1000:0,ga=cfg.goalAcc,gs=cfg.goalSpd,per=w.n?'Senaste 7 dagarna':'Totalt';
@@ -688,22 +690,25 @@ function renderStats(){renderGoals();let T={n:0,ok:0,t:0};
  $('#hmode').innerHTML=[['spd','Snabbhet'],['acc','Träffsäkerhet']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${HM===v}">${n}</button>`).join('');
  $('#hleg').innerHTML=HM==='spd'?`<span>Snabbare</span><i></i><span>Långsammare</span><span>· grönt = under målet ${sec(cfg.goalSpd*1000)}, siffran är sekunder</span>`:`<span>Långt under målet</span><i style="background:linear-gradient(90deg,hsl(0 62% 42%),hsl(48 62% 42%))"></i><span>strax under</span><i style="width:22px;background:hsl(120 62% 40%)"></i><span>mål ${cfg.goalAcc} % eller mer · siffran är procent rätt</span>`;
  if(HM==='spd')$('#hleg i').style.transform='scaleX(-1)';
- board($('#hboard'),{labels:1,lo:0,hi:cfg.frets,fitH:Math.max(160,innerHeight-90),cell:(s,f)=>{const c=stats.c[K(s,f)];if(!c||!c.n)return null;
+ $('#hsrc').innerHTML=[['all','Alla lägen'],...Object.entries(MODES)].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${HS===v}">${n}</button>`).join('');
+ const SRC=csrc();$('#hdet').textContent=Object.keys(SRC).length?'Tryck på en position för detaljer.':HS==='all'?'Inga svar ännu.':`Inga svar i ${MODES[HS]} ännu – kartan för det här läget fylls på från och med nu.`;
+ board($('#hboard'),{labels:1,lo:0,hi:cfg.frets,fitH:Math.max(160,innerHeight-90),cell:(s,f)=>{const c=SRC[K(s,f)];if(!c||!c.n)return null;
   if(HM==='spd'){if(!c.ok)return{c:'d-heat',fill:'hsl(0 0% 35%)',t:'–',fs:.8};const v=spd(c);return{c:'d-heat',fill:`hsl(${spdHue(v)} 62% 40%)`,t:(v/1000).toFixed(1).replace('.',','),fs:.72}}
   const a=c.ok/c.n;return{c:'d-heat',fill:`hsl(${accHue(a)} 62% 40%)`,t:Math.round(a*100),fs:.8}},
-  onCell:(s,f)=>{const c=stats.c[K(s,f)],p=pcOf(s,f);$('#hdet').textContent=`Sträng ${s}, ${f?'band '+f:'lös'} (${dn(p)}): `+(c&&c.n?`${c.ok} av ${c.n} rätt · aktuell snabbhet ${c.ok?sec(spd(c)):'–'} · snitt ${sec(c.t/c.n)}`:'inte övad ännu')}});
+  onCell:(s,f)=>{const c=SRC[K(s,f)],p=pcOf(s,f);$('#hdet').textContent=`Sträng ${s}, ${f?'band '+f:'lös'} (${dn(p)}): `+(c&&c.n?`${c.ok} av ${c.n} rätt · aktuell snabbhet ${c.ok?sec(spd(c)):'–'} · snitt ${sec(c.t/c.n)}`:'inte övad ännu')}});
  $('#dmode').innerHTML=[['spd','Snabbhet'],['acc','Träffsäkerhet']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${DM===v}">${n}</button>`).join('');
  const days=Object.entries(stats.days).filter(([k,d])=>d.n>=5).sort().slice(-30).map(([k,d])=>({l:dlab(new Date(k+'T12:00')),y:DM==='spd'?d.t/d.n/1000:100*d.ok/d.n}));
  chart($('#dchart'),days,DM==='spd'?{goal:cfg.goalSpd,fmt:v=>v.toFixed(1).replace('.',',')+' s',floor:0,label:'Snittid per dag',empty:'Diagrammet fylls på när du har övat minst två dagar (minst 5 svar per dag).'}:{goal:cfg.goalAcc,fmt:v=>Math.round(v)+' %',label:'Träffsäkerhet per dag',empty:'Diagrammet fylls på när du har övat minst två dagar (minst 5 svar per dag).'});
- const gs=cfg.goalSpd*1000,w=Object.entries(stats.c).filter(([k,c])=>c.n>=3).map(([k,c])=>[k,c,(1-c.ok/c.n)*4+(c.ok?spd(c):c.t/c.n)/gs]).filter(x=>x[2]>1||x[1].ok<x[1].n).sort((a,b)=>b[2]-a[2]).slice(0,8);weakKeys=w.map(x=>x[0]);
+ const gs=cfg.goalSpd*1000,w=Object.entries(SRC).filter(([k,c])=>c.n>=3).map(([k,c])=>[k,c,(1-c.ok/c.n)*4+(c.ok?spd(c):c.t/c.n)/gs]).filter(x=>x[2]>1||x[1].ok<x[1].n).sort((a,b)=>b[2]-a[2]).slice(0,8);weakKeys=w.map(x=>x[0]);
  $('#weak').innerHTML=w.length?w.map(([k,c])=>{const[s,f]=P(k);return`<li><span>Sträng ${s} · ${f?'band '+f:'lös'} (${dn(pcOf(s,f))})</span><span>${pct(c.ok,c.n)} · ${c.ok?sec(spd(c)):'–'}</span></li>`}).join(''):'<li class="hint">Inga svaga positioner ännu – minst tre svar per position behövs, och de visas när du är långsammare än målet eller svarar fel.</li>';
  $('#practiceWeak').hidden=!w.length;
  $('#nbars').innerHTML=[...Array(12).keys()].map(p=>{const c=stats.p[p],a=c&&c.n?c.ok/c.n:0;return`<div class="br"><span>${dn(p)}</span><div><i style="width:${Math.round(a*100)}%;background:hsl(${accHue(a)} 55% 42%)"></i></div><span>${c?pct(c.ok,c.n)+' · '+c.n:'–'}</span></div>`}).join('');
  const be=Object.entries(stats.best).filter(([k])=>MODES[k.split('-')[0]]);$('#best').innerHTML=be.length?be.map(([k,b])=>{const[m,l]=k.split('-');return`<li><span>${MODES[m]} · ${slab(l)}</span><span>${l[0]==='c'?`${sec(b.a)} per svar · ${pct(b.ok,b.n)}`:`${b.ok} rätt · ${pct(b.ok,b.n)}`}</span></li>`}).join(''):'<li class="hint">Kör ett tidsatt pass eller ett pass med 30, 50 eller 100 noter för att sätta rekord.</li>'}
+$('#hsrc').onclick=e=>{const b=e.target.closest('[data-v]');if(b){HS=b.dataset.v;renderStats()}};
 $('#hmode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){HM=b.dataset.v;renderStats()}};
 $('#dmode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){DM=b.dataset.v;renderStats()}};
 $('#practiceWeak').onclick=()=>{if(weakKeys.length){setRegion(weakKeys);location.hash='ova'}};
-$('#reset').onclick=e=>{if(now()-resetArm<4000){stats={m:{},c:{},p:{},best:{},days:{},tests:stats.tests};for(const m in MODES)stats.m[m]={n:0,ok:0,t:0};save();resetArm=0;e.target.textContent='Nollställ statistik';renderStats()}else{resetArm=now();e.target.textContent='Tryck igen – testhistoriken sparas';setTimeout(()=>e.target.textContent='Nollställ statistik',4000)}};
+$('#reset').onclick=e=>{if(now()-resetArm<4000){stats={m:{},c:{},cm:{},p:{},best:{},days:{},tests:stats.tests};for(const m in MODES)stats.m[m]={n:0,ok:0,t:0};save();resetArm=0;e.target.textContent='Nollställ statistik';renderStats()}else{resetArm=now();e.target.textContent='Tryck igen – testhistoriken sparas';setTimeout(()=>e.target.textContent='Nollställ statistik',4000)}};
 
 /* diagnostiska test */
 const TB=[{id:'nat20',n:'Stamtoner · 20 frågor',mode:'name',notes:'nat',reg:'all',kind:'count',amt:20},{id:'all20',n:'Alla noter · 20 frågor',mode:'name',notes:'all',reg:'all',kind:'count',amt:20},
