@@ -279,7 +279,9 @@ let REG=new Set(cfg.region);
 /* lagring: lokalt direkt + i ditt Claude-konto (överlever uppdateringar och följer med mellan enheter) */
 let CLOUD=null,cloudT=0,cloudBusy=false,cloudDirty=false,cloudSt='Sparas bara i den här webbläsaren (kopplar upp …)';
 const snap=()=>({cfg:G&&G.test?{...cfg,...G.test.saved}:cfg,stats,ts:LASTTS});
-const save=()=>{LASTTS=Date.now();try{localStorage.setItem('gnt-v1',JSON.stringify(snap()))}catch(e){}cloudDirty=true;clearTimeout(cloudT);cloudT=setTimeout(pushCloud,2000)};
+let lsT=0;const saveLocal=()=>{clearTimeout(lsT);lsT=0;try{localStorage.setItem('gnt-v1',JSON.stringify(snap()))}catch(e){}};
+const save=()=>{LASTTS=Date.now();if(!lsT)lsT=setTimeout(saveLocal,600);cloudDirty=true;clearTimeout(cloudT);cloudT=setTimeout(pushCloud,2000)};
+addEventListener('pagehide',()=>{if(lsT)saveLocal()});
 async function pushCloud(){if(!CLOUD||cloudBusy)return;cloudBusy=true;cloudDirty=false;
  try{await CLOUD.set({v:1,ts:LASTTS,json:JSON.stringify(snap())});setCloud('Sparas i ditt Claude-konto – senast '+new Date(LASTTS).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}))}
  catch(e){setCloud(e&&e.code==='quota_exceeded'?'Kontolagringen är full – sparas bara i webbläsaren':'Kunde inte spara i kontot just nu – försöker igen')}
@@ -331,7 +333,7 @@ function ksData(fr,sr,len,m){m=m||Math.round(69+12*Math.log2(fr/440));const t=cl
  for(let i=0;i<len;i++){let v=Math.tanh(d[i]*g*1.1);if(i<at)v*=i/at;if(i>len-fo)v*=(len-i)/fo;d[i]=v}
  return d}
 const WAV={};
-function wavUrl(m){const key=m+'|'+cfg.vol;if(WAV[key])return WAV[key];const sr=44100,len=Math.floor(sr*2.6),d=ksData(440*2**((m-69)/12),sr,len,m);
+function wavUrl(m){const key=m+'|'+cfg.vol;if(WAV[key])return WAV[key];const sr=32000,len=Math.floor(sr*2.4),d=ksData(440*2**((m-69)/12),sr,len,m);
  const buf=new ArrayBuffer(44+len*2),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
  for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*cfg.vol))*32767,true);
@@ -339,7 +341,12 @@ function wavUrl(m){const key=m+'|'+cfg.vol;if(WAV[key])return WAV[key];const sr=
 let AC;
 function waPluck(m){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const sr=AC.sampleRate,len=Math.floor(sr*2.6),b=AC.createBuffer(1,len,sr);
  b.getChannelData(0).set(ksData(440*2**((m-69)/12),sr,len,m));const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=cfg.vol;src.connect(g);g.connect(AC.destination);src.start()}catch(e){}}
-function pluck(m){if(!cfg.sound)return;try{const a=new Audio(wavUrl(m));const p=a.play();if(p&&p.catch)p.catch(()=>waPluck(m))}catch(e){waPluck(m)}}
+const AUD={};
+function audioFor(m){const u=wavUrl(m);let a=AUD[m];if(!a||a._u!==u){a=new Audio(u);a.preload='auto';a._u=u;AUD[m]=a;try{a.load()}catch(e){}}return a}
+function pluck(m){if(!cfg.sound)return;try{let a=audioFor(m);if(!a.paused&&a.currentTime>0.05){a=new Audio(a._u)}else{try{a.currentTime=0}catch(e){}}const p=a.play();if(p&&p.catch)p.catch(()=>waPluck(m))}catch(e){waPluck(m)}}
+/* förbered alla toner i bakgrunden efter första trycket, så att första tonen inte dröjer */
+let warmed=false;function warm(){if(warmed||!cfg.sound)return;warmed=true;const ms=[];for(let m=38;m<=88;m++)ms.push(m);const step=()=>{const m=ms.shift();if(m==null)return;try{audioFor(m)}catch(e){}setTimeout(step,40)};setTimeout(step,300)}
+addEventListener('pointerdown',warm,{once:true,passive:true});
 
 /* greppbräda */
 /* träådring som färdig bild (SVG-filter gör att Safari ritar suddigt) */
@@ -395,16 +402,20 @@ function board(host,o){
   h+=`<rect ${rc(ws,y+t*.6,u-ws,t*.9)} fill="#000" opacity=".45"/>`;
   h+=`<rect ${rc(s0,y-t/2,u-s0,t)} fill="url(#${s>3?'sw':'sp'}${id})"/>`;
   if(s>3)h+=`<rect ${rc(s0,y-t/2,u-s0,t)} fill="url(#wn${id})"/>`}
+ let dy='',top='';
  for(let s=1;s<=6;s++)for(const f of fr){const k=K(s,f),a=X[f][0],w=X[f][1],b=sv(s);
-  if(o.dimF?o.dimF(s,f):(o.dim&&!REG.has(k)))h+=`<rect ${rc(a,b-g.RH/2,w,g.RH)} class="dim"/>`;
+  if(o.dimF?o.dimF(s,f):(o.dim&&!REG.has(k)))dy+=`<rect ${rc(a,b-g.RH/2,w,g.RH)} class="dim"/>`;
   const c=o.cell&&o.cell(s,f);
-  if(c){if(c.ring)h+=cc(a+w/2,b,R0+1,'class="ring"');h+=cc(a+w/2,b,R0*(c.r||1),`class="d ${c.c}"${c.fill?` style="fill:${c.fill}"`:''}`);
-   if(c.t!=null&&c.t!=='')h+=tx(a+w/2,b+1,c.t,`class="lb${c.dk?' dk':''}${c.lc?' '+c.lc:''}"style="font-size:${Math.round(R0*(c.fs||1))}px"`)}
-  if(o.onCell)h+=`<rect ${rc(a,b-g.RH/2,w,g.RH)} class="hit" data-c="${k}"/>`}
- if(o.labels)for(let s=1;s<=6;s++){h+=tx(g.LB/2,sv(s),s,`class="sl${o.onString?' cl':''}"`);if(o.onString)h+=`<rect ${rc(0,sv(s)-g.RH/2,g.LB,g.RH)} class="hit" data-s="${s}"/>`}
- if(o.labels)for(const f of fr){h+=tx(mid(f),B+g.BOT/2+2,f,`class="fl${MARKED.includes(f)?' mk':''}${o.onFret?' cl':''}"`);if(o.onFret)h+=`<rect ${rc(X[f][0],B,X[f][1],g.BOT)} class="hit" data-f="${f}"/>`}
+  if(c){if(c.ring)dy+=cc(a+w/2,b,R0+1,'class="ring"');dy+=cc(a+w/2,b,R0*(c.r||1),`class="d ${c.c}"${c.fill?` style="fill:${c.fill}"`:''}`);
+   if(c.t!=null&&c.t!=='')dy+=tx(a+w/2,b+1,c.t,`class="lb${c.dk?' dk':''}${c.lc?' '+c.lc:''}"style="font-size:${Math.round(R0*(c.fs||1))}px"`)}
+  if(o.onCell)top+=`<rect ${rc(a,b-g.RH/2,w,g.RH)} class="hit" data-c="${k}"/>`}
+ if(o.labels)for(let s=1;s<=6;s++){top+=tx(g.LB/2,sv(s),s,`class="sl${o.onString?' cl':''}"`);if(o.onString)top+=`<rect ${rc(0,sv(s)-g.RH/2,g.LB,g.RH)} class="hit" data-s="${s}"/>`}
+ if(o.labels)for(const f of fr){top+=tx(mid(f),B+g.BOT/2+2,f,`class="fl${MARKED.includes(f)?' mk':''}${o.onFret?' cl':''}"`);if(o.onFret)top+=`<rect ${rc(X[f][0],B,X[f][1],g.BOT)} class="hit" data-f="${f}"/>`}
  const W=V?VV:U,H=V?U:VV;
- host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="${V?`width:100%;max-width:${Math.round(W*1.3)}px;margin:auto`:`width:100%;min-width:${Math.round(W*.5)}px${o.fitH?`;max-height:${Math.round(o.fitH)}px`:''}`}" role="img" aria-label="Greppbräda">${h}</svg>`;
+ const st=`width:${V?`100%;max-width:${Math.round(W*1.3)}px;margin:auto`:`100%;min-width:${Math.round(W*.5)}px${o.fitH?`;max-height:${Math.round(o.fitH)}px`:''}`}`,sig=[W,H,st,h.length,top.length,L,o.lo,o.hi,g.RH,g.CW,V,sh,host.id].join('|');
+ const g0=host._sig===sig&&host.querySelector('g.dyn');
+ if(g0){if(host._dy!==dy){g0.innerHTML=dy;host._dy=dy}}
+ else{host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="${st}" role="img" aria-label="Greppbräda">${h}<g class="dyn">${dy}</g>${top}</svg>`;host._sig=sig;host._dy=dy}
  host.onclick=e=>{const t=e.target.closest('[data-c],[data-s],[data-f]');if(!t)return;
   if(t.dataset.c&&o.onCell){const[s,f]=P(t.dataset.c);o.onCell(s,f)}else if(t.dataset.s&&o.onString)o.onString(+t.dataset.s);else if(t.dataset.f&&o.onFret)o.onFret(+t.dataset.f)};
 }
@@ -578,7 +589,7 @@ function placeCtl(){const pl=$('#play'),sc=$('#score'),fe=$('#fb'),top=$('.top')
  else{if(fe.parentNode===top)top.after(fe);if(pl.parentNode!==top){top.prepend(pl);top.append(sc)}}}
 function renderPlay(){placeCtl();renderPrompt();renderKeys();drawBoard()}
 function drawBoard(){const hide=!G.q||G.q.type==='mem'||G.q.type==='fret';const pb=$('#pboard');
- if(G.q&&hide){pb.innerHTML='';pb.hidden=true;return}pb.hidden=false;pb.innerHTML='';const SQ=G.q&&(G.q.type==='scale'||G.q.type==='chord'),[lo,hi]=SQ?[0,24]:viewRange();
+ if(G.q&&hide){pb.innerHTML='';pb._sig=null;pb.hidden=true;return}pb.hidden=false;const SQ=G.q&&(G.q.type==='scale'||G.q.type==='chord'),[lo,hi]=SQ?[0,24]:viewRange();
  const top=pb.getBoundingClientRect().top+scrollY,k=$('#keys'),kh=k.hidden?0:k.offsetHeight+10,fit=Math.max(110,innerHeight-top-kh-(isShort()?14:26)-safeB());
  board(pb,{lo,hi,cell:cellPlay,onCell:tapCell,fitH:fit,cw:SQ?40:0,dimF:SQ&&G.q.type==='scale'&&G.q.str?(s=>s!==G.q.str):null})}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
