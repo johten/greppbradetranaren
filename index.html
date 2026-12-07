@@ -206,7 +206,7 @@ th{font:600 16px "Barlow Condensed";color:var(--mute)}tr.tot td{font-weight:600;
  <div class="panel"><div class="row" style="margin-top:0"><h3 style="margin:0">Utveckling per dag</h3><div class="chips" id="dmode"></div></div><div id="dchart"></div></div>
  <div class="panel"><div class="scroll"><table id="stab"></table></div></div>
  <div class="grid2">
-  <div class="panel"><h3>Svagaste positioner</h3><p class="hint">Där du oftast svarar fel eller är långsammast, i det läge du valt för kartan.</p><ul class="weak" id="weak"></ul><button class="btn" id="practiceWeak">Öva på dessa</button></div>
+  <div class="panel"><h3>Svagaste positioner</h3><p class="hint">Där du oftast svarar fel eller är långsammast, i det läge du valt för kartan.</p><ul class="weak" id="weak"></ul><div class="row" id="weakBtns" style="margin-bottom:0"><button class="btn" id="practiceWeak">Hitta dessa</button><button class="btn ghost" id="nameWeak">Namnge dessa</button></div></div>
   <div class="panel"><h3>Per not</h3><div class="bars" id="nbars"></div></div>
  </div>
  <div class="panel" style="margin-top:14px"><h3>Rekord i tidsatta pass</h3><ul class="weak" id="best"></ul><button class="btn ghost" id="reset">Nollställ statistik</button></div>
@@ -269,7 +269,7 @@ const slab=k=>k[0]==='c'?k.slice(1)+' noter':(LENS.find(x=>x[0]==k)||[0,k+' s'])
 const K=(s,f)=>s+'-'+f,P=k=>k.split('-').map(Number);
 const rect=(ss,lo,hi,mk)=>{const r=[];for(const s of ss)for(let f=lo;f<=hi;f++)if(!mk||MARKED.includes(f))r.push(K(s,f));return r};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const DEF=()=>({tun:'std',frets:15,lefty:false,orient:'auto',sound:true,vol:.7,acc:'rand',choices:0,findAll:true,smart:true,zoom:true,dir:'rand',delay:2,cnt:0,scName:'ionian',scFrom:0,scShow:5,chKind:'arp',chKey:7,chProg:'251',chCustom:'ii7 V7 Imaj7 vi7',chUser:[],chTones:['1','3','5','7','sus','6'],chDir:'up',chFrom:'1',chRoots:true,scRoot:9,scDir:'up',scStr:'all',scRoots:true,keyStart:'C',goalAcc:95,goalSpd:2,testEvery:7,tests:[],len:0,mode:'name',names:false,region:rect(ALL,0,12),notes:[0,1,2,3,4,5,6,7,8,9,10,11],presets:[]});
+const DEF=()=>({tun:'std',frets:15,lefty:false,orient:'auto',sound:true,vol:.7,acc:'rand',choices:0,findAll:true,smart:true,zoom:true,dir:'rand',delay:2,findStr:'auto',cnt:0,scName:'ionian',scFrom:0,scShow:5,chKind:'arp',chKey:7,chProg:'251',chCustom:'ii7 V7 Imaj7 vi7',chUser:[],chTones:['1','3','5','7','sus','6'],chDir:'up',chFrom:'1',chRoots:true,scRoot:9,scDir:'up',scStr:'all',scRoots:true,keyStart:'C',goalAcc:95,goalSpd:2,testEvery:7,tests:[],len:0,mode:'name',names:false,region:rect(ALL,0,12),notes:[0,1,2,3,4,5,6,7,8,9,10,11],presets:[]});
 let cfg,stats,LASTTS=0;
 function norm(d){d=d||{};cfg={...DEF(),...(d.cfg||{})};stats={m:{},c:{},p:{},best:{},days:{},tests:{},...(d.stats||{})};
  stats.days=stats.days||{};stats.tests=stats.tests||{};stats.cm=stats.cm||{};for(const m in MODES)stats.m[m]=stats.m[m]||{n:0,ok:0,t:0};
@@ -474,7 +474,10 @@ function newQ(){
   const dir=cfg.dir==='rand'?(Math.random()<.5?'thin':'thick'):cfg.dir;G.q={type:'fret',f,dir,list:by[f].sort((a,b)=>dir==='thin'?a-b:b-a),i:0,res:[]}}
  else if(m!=='fret'&&cells.length){
   if(m==='find'){const pcs=[...new Set(cells.map(([s,f])=>pcOf(s,f)))],pc=draw('find',pcs,x=>String(x),p=>{const c=stats.p[p];return cfg.smart&&c&&c.n>=2&&c.ok/c.n<.75?1:0});G.last=String(pc);
-   G.q={type:'find',pc,pref:G.kp[pc],targets:cells.filter(([s,f])=>pcOf(s,f)===pc).map(([s,f])=>K(s,f)),found:new Set()}}
+   const rp=cells.filter(([s,f])=>pcOf(s,f)===pc),[vlo,vhi]=viewRange();let vis=0;for(let s=1;s<=6;s++)for(let f=vlo;f<=vhi;f++)if(pcOf(s,f)===pc)vis++;
+   const strM=cfg.findStr==='on'||(cfg.findStr==='auto'&&rp.length<vis);let str=0,tg=rp;
+   if(strM){const[s0]=draw('findcell',rp,c=>K(c[0],c[1]),c=>weakX(stats.c[K(c[0],c[1])]));str=s0;tg=rp.filter(([s])=>s===str)}
+   G.q={type:'find',pc,pref:G.kp[pc],str,targets:tg.map(([s,f])=>K(s,f)),found:new Set()}}
   else{const[s,f]=draw('cell',cells,c=>K(c[0],c[1]),c=>weakX(stats.c[K(c[0],c[1])]));G.last=K(s,f);const pc=pcOf(s,f);G.q={type:m,s,f,pc,pref:G.kp[pc]};
    if(m==='name'&&cfg.choices){const pool=(cfg.notes.length>=cfg.choices?cfg.notes:[...Array(12).keys()]).filter(p=>p!==pc).sort(()=>Math.random()-.5);G.opts=[pc,...pool.slice(0,cfg.choices-1)].sort((a,b)=>a-b)}}}
  G.t0=now();if(G.paused)G.pauseAt=G.t0;fb('');renderPlay()}
@@ -523,6 +526,7 @@ function tapCell(s,f){const q=G.q;if(q&&q.type==='name'){if(!q.done&&q.s===s&&q.
   else{record('scale',false,dt,w,s,f);G.flash={k,t:ivl(q,p)};fb(`Fel – där sitter ${ivl(q,p)}`,false);renderPlay();setTimeout(()=>{if(G.flash&&G.flash.k===k){G.flash=null;if(G.q===q)renderPlay()}},800)}
   return}
  if(!q||q.type!=='find'||G.lock||!canPlay())return;const k=K(s,f),p=pcOf(s,f);
+ if(q.str&&s!==q.str){fb(`Leta på sträng ${q.str}`,null);return}
  if(!REG.has(k)){fb('Den positionen ligger utanför övningsområdet',null);return}
  if(q.found.has(k))return;pluck(midi(s,f));const dt=now()-G.t0;G.t0=now();
  if(p===q.pc){q.found.add(k);record('find',true,dt,q.pc,s,f);const left=q.targets.length-q.found.size;
@@ -553,7 +557,7 @@ function renderPrompt(){const q=G.q,e=$('#prompt');updPlay();
  else if(q.type==='scale'){if(!sh)e.innerHTML=`<div class="ask">Hitta steg <b>${q.seq[q.i]||'1'}</b></div><div class="sub">${scTitle(q)}</div>`}
  else if(q.type==='name')e.innerHTML=`<div class="ask">Vilken not är markerad?</div><div class="sub h2">Tryck på en annan position för att se och höra dess not</div>`;
  else if(q.type==='find'){const left=q.targets.length-q.found.size;
-  if(!sh)e.innerHTML=`<div class="big">${nm(q.pc,q.pref)}</div><div class="sub">${cfg.findAll?`Hitta alla ${q.targets.length} i området · ${left} kvar`:'Hitta noten i området'} · <button class="chip" id="skip" style="min-height:34px">Visa svaret</button></div>`;
+  if(!sh)e.innerHTML=`<div class="big">${nm(q.pc,q.pref)}</div><div class="sub">${q.str?`på <b>sträng ${q.str} (${dn(pcOf(q.str,0))})</b>`:cfg.findAll?`Hitta alla ${q.targets.length} i området · ${left} kvar`:'Hitta noten i området'} · <button class="chip" id="skip" style="min-height:34px">Visa svaret</button></div>`;
   if(!sh)$('#skip').onclick=doSkip}
  else if(q.type==='mem')e.innerHTML=`<div class="ask">Vilken not är ${q.f?`<b>band ${q.f}</b> på <b>sträng ${q.s}</b>`:`<b>lös sträng ${q.s}</b>`}?</div>${q.f?`<div class="sub">Sträng ${q.s} är ${dn(pcOf(q.s,0))}-strängen</div>`:''}`;
  else e.innerHTML=`<div class="ask">Namnge noterna på <b>band ${q.f}</b>, från ${q.dir==='thin'?'tunnaste':'tjockaste'} strängen</div>
@@ -573,7 +577,7 @@ function renderKeys(){const h=$('#keys'),q=G.q;
  if(q&&q.type==='scale'){h.hidden=false;h.style.gridTemplateColumns='';h.className='keys scbar';
   h.innerHTML=`<span class="fl1">${scTitle(q)}</span><div class="steps">${q.seq.map((l,j)=>`<b class="st${j<q.i?' ok':j===q.i?' cur':''}">${q.showAll?spell(q,l):l}</b>`).join('')}</div>${q.showAll?(cfg.scShow===0?'<span class="fl1">Tryck på greppbrädan för att fortsätta</span>':'<span class="fl1">Tonnamnen</span>'):'<button class="chip" id="skip">Visa</button>'}`;return}
  if(q&&q.type==='find'&&isShort()){h.hidden=false;h.style.gridTemplateColumns='';h.className='keys fbar';const left=q.targets.length-q.found.size,hid=(G.paused||needStart())&&!G.sess.done;
-  h.innerHTML=`<span class="fl1">Hitta</span><span class="fn">${hid?'?':nm(q.pc,q.pref)}</span><span class="fl1">${hid?'tryck ▶':cfg.findAll?`${left} av ${q.targets.length} kvar`:'en position'}</span><button class="chip" id="skip">Visa svaret</button>`;return}
+  h.innerHTML=`<span class="fl1">Hitta</span><span class="fn">${hid?'?':nm(q.pc,q.pref)}</span><span class="fl1">${hid?'tryck ▶':q.str?`på sträng ${q.str} (${dn(pcOf(q.str,0))})`:cfg.findAll?`${left} av ${q.targets.length} kvar`:'en position'}</span><button class="chip" id="skip">Visa svaret</button>`;return}
  if(!q||q.type==='find'){h.innerHTML='';h.hidden=true;return}h.hidden=false;h.style.gridTemplateColumns='';setTimeout(()=>h.classList.toggle('off',!canPlay()&&!G.lock),0);
  const st=cfg.keyStart==='A'?9:0,ord=a=>[...a].sort((x,y)=>(x-st+12)%12-(y-st+12)%12),CH=ord([...Array(12).keys()]),W=CH.filter(p=>NAT.includes(p));
  const key=pc=>`<button class="k ${NAT.includes(pc)?'w':'b'}" data-pc="${pc}">${nm(pc,G.kp[pc])}</button>`;
@@ -591,7 +595,7 @@ function renderPlay(){placeCtl();renderPrompt();renderKeys();drawBoard()}
 function drawBoard(){const hide=!G.q||G.q.type==='mem'||G.q.type==='fret';const pb=$('#pboard');
  if(G.q&&hide){pb.innerHTML='';pb._sig=null;pb.hidden=true;return}pb.hidden=false;const SQ=G.q&&(G.q.type==='scale'||G.q.type==='chord'),[lo,hi]=SQ?[0,24]:viewRange();
  const top=pb.getBoundingClientRect().top+scrollY,k=$('#keys'),kh=k.hidden?0:k.offsetHeight+10,fit=Math.max(110,innerHeight-top-kh-(isShort()?14:26)-safeB());
- board(pb,{lo,hi,cell:cellPlay,onCell:tapCell,fitH:fit,cw:SQ?40:0,dimF:SQ&&G.q.type==='scale'&&G.q.str?(s=>s!==G.q.str):null})}
+ board(pb,{lo,hi,cell:cellPlay,onCell:tapCell,fitH:fit,cw:SQ?40:0,dimF:G.q&&(G.q.type==='scale'||G.q.type==='find')&&G.q.str?(s=>s!==G.q.str):null})}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function renderScore(){const S=G.sess,tn=G.paused&&G.pauseAt?G.pauseAt:now();if(G.test){const d=G.test.def,el=S.running?tn-S.t0:(S.tEnd||now())-(S.t0||now());
   $('#score').innerHTML=`<span class="pill">${d.kind==='count'?`${Math.min(S.n,d.amt)}/${d.amt} · ${fmt(S.t0?el:0)}`:(S.running?fmt(S.end-tn):fmt(d.amt*1000))}</span><span class="pill ok">✓ ${S.ok}</span><span class="pill bad">✗ ${S.n-S.ok}</span>`;return}
@@ -712,13 +716,14 @@ function renderStats(){renderGoals();let T={n:0,ok:0,t:0};
  chart($('#dchart'),days,DM==='spd'?{goal:cfg.goalSpd,fmt:v=>v.toFixed(1).replace('.',',')+' s',floor:0,label:'Snittid per dag',empty:'Diagrammet fylls på när du har övat minst två dagar (minst 5 svar per dag).'}:{goal:cfg.goalAcc,fmt:v=>Math.round(v)+' %',label:'Träffsäkerhet per dag',empty:'Diagrammet fylls på när du har övat minst två dagar (minst 5 svar per dag).'});
  const gs=cfg.goalSpd*1000,w=Object.entries(SRC).filter(([k,c])=>c.n>=3).map(([k,c])=>[k,c,(1-c.ok/c.n)*4+(c.ok?spd(c):c.t/c.n)/gs]).filter(x=>x[2]>1||x[1].ok<x[1].n).sort((a,b)=>b[2]-a[2]).slice(0,8);weakKeys=w.map(x=>x[0]);
  $('#weak').innerHTML=w.length?w.map(([k,c])=>{const[s,f]=P(k);return`<li><span>Sträng ${s} · ${f?'band '+f:'lös'} (${dn(pcOf(s,f))})</span><span>${pct(c.ok,c.n)} · ${c.ok?sec(spd(c)):'–'}</span></li>`}).join(''):'<li class="hint">Inga svaga positioner ännu – minst tre svar per position behövs, och de visas när du är långsammare än målet eller svarar fel.</li>';
- $('#practiceWeak').hidden=!w.length;
+ $('#weakBtns').hidden=!w.length;
  $('#nbars').innerHTML=[...Array(12).keys()].map(p=>{const c=stats.p[p],a=c&&c.n?c.ok/c.n:0;return`<div class="br"><span>${dn(p)}</span><div><i style="width:${Math.round(a*100)}%;background:hsl(${accHue(a)} 55% 42%)"></i></div><span>${c?pct(c.ok,c.n)+' · '+c.n:'–'}</span></div>`}).join('');
  const be=Object.entries(stats.best).filter(([k])=>MODES[k.split('-')[0]]);$('#best').innerHTML=be.length?be.map(([k,b])=>{const[m,l]=k.split('-');return`<li><span>${MODES[m]} · ${slab(l)}</span><span>${l[0]==='c'?`${sec(b.a)} per svar · ${pct(b.ok,b.n)}`:`${b.ok} rätt · ${pct(b.ok,b.n)}`}</span></li>`}).join(''):'<li class="hint">Kör ett tidsatt pass eller ett pass med 30, 50 eller 100 noter för att sätta rekord.</li>'}
 $('#hsrc').onclick=e=>{const b=e.target.closest('[data-v]');if(b){HS=b.dataset.v;renderStats()}};
 $('#hmode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){HM=b.dataset.v;renderStats()}};
 $('#dmode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){DM=b.dataset.v;renderStats()}};
-$('#practiceWeak').onclick=()=>{if(weakKeys.length){setRegion(weakKeys);location.hash='ova'}};
+const goWeak=m=>{if(!weakKeys.length)return;cfg.mode=m;G.sess=fresh();G.paused=true;G.bags={};setRegion(weakKeys);location.hash='ova'};
+$('#practiceWeak').onclick=()=>goWeak('find');$('#nameWeak').onclick=()=>goWeak('name');
 $('#reset').onclick=e=>{if(now()-resetArm<4000){stats={m:{},c:{},cm:{},p:{},best:{},days:{},tests:stats.tests};for(const m in MODES)stats.m[m]={n:0,ok:0,t:0};save();resetArm=0;e.target.textContent='Nollställ statistik';renderStats()}else{resetArm=now();e.target.textContent='Tryck igen – testhistoriken sparas';setTimeout(()=>e.target.textContent='Nollställ statistik',4000)}};
 
 /* diagnostiska test */
@@ -782,7 +787,7 @@ const SETS=[['tun','Stämning','select',Object.entries(TUN).map(([k,v])=>[k,v.n]
  ['chTones','Ackord: toner att hitta','multi',[['1','1'],['3','3'],['5','5'],['7','7'],['6','6'],['sus','2/4 (sus)']]],['chDir','Ackord: arpeggio riktning','seg',[['up','Stigande'],['down','Fallande'],['alt','Växla']]],
  ['chFrom','Ackord: arpeggio startsteg','seg',[['1','1'],['3','3'],['5','5'],['7','7']]],['chRoots','Ackord: visa ackordens grundtoner','tog'],
  ['scDir','Skalor: riktning','seg',[['up','Stigande'],['down','Fallande'],['alt','Växla']]],['scStr','Skalor: strängar','seg',[['all','Hela halsen'],['one','En sträng i taget']]],['scRoots','Skalor: visa grundtonerna som referens','tog'],
- ['keyStart','Notknapparnas ordning','seg',[['C','Börja på C'],['A','Börja på A']]],['delay','Hur länge rätt svar visas','seg',[[1,'Kort'],[2,'Normal'],[3,'Lång']]],['findAll','Hitta noten: hitta alla positioner i området (av = räcker med en)','tog'],
+ ['keyStart','Notknapparnas ordning','seg',[['C','Börja på C'],['A','Börja på A']]],['delay','Hur länge rätt svar visas','seg',[[1,'Kort'],[2,'Normal'],[3,'Lång']]],['findStr','Hitta noten: ange sträng','seg',[['auto','När det behövs'],['on','Alltid'],['off','Aldrig']]],['findAll','Hitta noten: hitta alla positioner i området (av = räcker med en)','tog'],
  ['goalAcc','Mål för träffsäkerhet','seg',[[90,'90 %'],[95,'95 %'],[98,'98 %']]],['goalSpd','Mål för snabbhet (sekunder per svar)','seg',[[1,'1 s'],[1.5,'1,5 s'],[2,'2 s'],[3,'3 s']]],['sound','Ljud när du svarar','tog'],['vol','Volym','range'],['test','Testa ljudet','btn']];
 $('#bcopy').onclick=async()=>{const t=JSON.stringify(snap());try{await navigator.clipboard.writeText(t);$('#bmsg').textContent='Kopierat – klistra in och spara texten någonstans.'}catch(e){$('#bpaste').value=t;$('#bpaste').select();$('#bmsg').textContent='Kunde inte kopiera automatiskt – texten är markerad i rutan ovan, kopiera den själv.'}};
 $('#brest').onclick=()=>{try{const d=JSON.parse($('#bpaste').value);if(!d||!d.cfg||!d.stats)throw 0;applyState(d);save();$('#bpaste').value='';$('#bmsg').textContent='Återställt.'}catch(e){$('#bmsg').textContent='Det där ser inte ut som en säkerhetskopia från appen.'}};
