@@ -530,7 +530,7 @@ function tapCell(s,f){const q=G.q;if(q&&q.type==='name'){if(!q.done&&q.s===s&&q.
  if(!REG.has(k)){fb('Den positionen ligger utanför övningsområdet',null);return}
  if(q.found.has(k))return;pluck(midi(s,f));const dt=now()-G.t0;G.t0=now();
  if(p===q.pc){q.found.add(k);record('find',true,dt,q.pc,s,f);const left=q.targets.length-q.found.size;
-  if(!cfg.findAll||!left){G.lock=true;fb(cfg.findAll?`Alla ${q.targets.length} hittade!`:'Rätt!',true);renderPlay();setTimeout(()=>G.q===q&&newQ(),D(true))}
+  if(!cfg.findAll||q.str||!left){G.lock=true;fb(cfg.findAll&&!q.str?`Alla ${q.targets.length} hittade!`:'Rätt!',true);renderPlay();setTimeout(()=>G.q===q&&newQ(),D(true))}
   else{fb(`Rätt – ${left} kvar`,true);renderPlay()}}
  else{record('find',false,dt,q.pc,s,f);G.flash={k,t:nm(p,q.pref)};fb(`Fel – där sitter ${nm(p,q.pref)}`,false);renderPlay();
   setTimeout(()=>{if(G.flash&&G.flash.k===k){G.flash=null;if(G.q===q)renderPlay()}},800)}}
