@@ -4,10 +4,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Greppa">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="icon" type="image/png" href="icon-192.png?v=2">
-<title>Greppa</title>
+<meta name="apple-mobile-web-app-title" content="funk">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="icon-192.png?v=3">
+<title>funk</title>
 <meta name="theme-color" content="#000000">
 <style>
 /* VOICE: lugn, mörk övningsapp – allt fokus på greppbrädan
@@ -119,7 +119,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 </style></head><body>
 <div id="app">
  <header class="top"><button class="rb" id="helpBtn" aria-label="Hjälp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.3-2.5 4"/><circle cx="12" cy="17.3" r=".6" fill="#fff"/></svg></button>
- <div class="logo">grepp<b>a</b></div>
+ <div class="logo">fun<b>k</b></div>
  <button class="rb" id="setBtn" aria-label="Inställningar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
  <main id="tabc"></main>
 </div>
@@ -588,12 +588,12 @@ function openSettings(){openSheet('Inställningar',settingsHtml(),(v,b)=>{
  if(v==='#reset'){if(now()-resetArm<4000){stats={m:{},c:{},cm:{},p:{},days:{},dm:{},best:{}};save();closeSheet();render();toast('Statistiken är nollställd')}else{resetArm=now();$('#smsg').textContent='Tryck på Nollställ igen inom några sekunder för att bekräfta.'}return}
  if(SETOPT[v]){const isNum=typeof DEF()[v]==='number';openSheet(b.querySelector('span').textContent,listHtml(SETOPT[v],cfg[v]),x=>{cfg[v]=isNum?+x:x;save();render();openSettings()})}});
  $('#shBody').onchange=e=>{if(e.target.id==='bkf'){const f=e.target.files[0];if(f)f.text().then(t=>{$('#bk').value=t;$('#shBody').querySelector('[data-v="#restore"]').click()});return}const k=e.target.dataset.st;if(!k)return;cfg[k]=e.target.type==='checkbox'?e.target.checked:+e.target.value;save();if(k==='vol')pluck(64)}}
-async function saveFile(){const d=new Date(),name=`greppa-backup-${dkey(d)}.json`,txt=JSON.stringify(snap());
+async function saveFile(){const d=new Date(),name=`funk-backup-${dkey(d)}.json`,txt=JSON.stringify(snap());
  const file=new File([txt],name,{type:'application/json'});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Greppa – säkerhetskopia'});$('#smsg').textContent='Klart.';return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'funk – säkerhetskopia'});$('#smsg').textContent='Klart.';return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('#smsg').textContent='Filen är sparad bland dina hämtade filer.'}
 $('#setBtn').onclick=openSettings;
-$('#helpBtn').onclick=()=>openSheet('Så fungerar Greppa',`<div style="color:#d1d1d6;font-size:16px;line-height:1.5">
+$('#helpBtn').onclick=()=>openSheet('Så fungerar funk',`<div style="color:#d1d1d6;font-size:16px;line-height:1.5">
 <p><b>Noter</b> – lär dig tonernas namn. <i>Namnge noten</i>: en position markeras och du väljer ton. <i>Hitta noten</i>: en ton visas och du trycker där den sitter.</p>
 <p><b>Intervall</b> – en grundton och ett intervall visas, till exempel A och b3. Hitta grundtonen (om du valt det) och sedan intervallet var som helst på halsen.</p>
 <p><b>Ackord</b> – gå igenom en ackordföljd i valfri tonart och hitta ackordtonerna, som arpeggio i ordning eller i valfri ordning.</p>
