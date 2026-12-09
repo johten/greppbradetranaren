@@ -288,7 +288,12 @@ function board(host,o){
  const W=V?VV:U,H=V?U:VV,st=o.box?'width:100%;height:auto':`width:100%;max-width:${Math.round(W*1.4)}px;height:auto`,sig=[W,H,st,h.length,top.length,L,o.lo,o.hi,g.RH,g.CW,V,cfg.style].join('|');
  const g0=host._sig===sig&&host.querySelector('g.dyn');
  if(g0){if(host._dy!==dy){g0.innerHTML=dy;host._dy=dy}}else{host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="${st}" role="img" aria-label="Greppbräda">${h}<g class="dyn">${dy}</g>${top}</svg>`;host._sig=sig;host._dy=dy}
- host.onclick=e=>{if(W_.ignore)return;const t=e.target.closest('[data-c]');if(t&&o.onCell){const[s,f]=P(t.dataset.c);o.onCell(s,f)}};
+ /* tryck hanteras direkt vid pointerup (snabbare och pålitligare i iOS än click); click är reserv för tangentbord */
+ const fire=t=>{if(t&&o.onCell){const[s,f]=P(t.dataset.c);o.onCell(s,f)}};
+ host.onpointerdown=e=>{host._pd={x:e.clientX,y:e.clientY,t:now()}};
+ host.onpointerup=e=>{const d=host._pd;host._pd=null;if(W_.ignore||!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||now()-d.t>650)return;host._pu=now();
+  const el=document.elementFromPoint(e.clientX,e.clientY);fire(el&&el.closest&&el.closest('[data-c]'))};
+ host.onclick=e=>{if(W_.ignore||now()-(host._pu||0)<800)return;fire(e.target.closest('[data-c]'))};
 }
 
 /* ---------- övningsmotor ---------- */
