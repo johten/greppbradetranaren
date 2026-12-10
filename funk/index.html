@@ -107,7 +107,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .k.ok{background:var(--ok)!important;color:#000}.k.bad{background:var(--bad)!important}
 .hud{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));display:flex;gap:6px;z-index:2}
 .hp{height:30px;padding:0 10px;border-radius:15px;background:#1c1c1e;display:flex;align-items:center;gap:5px;font-size:15px;font-variant-numeric:tabular-nums;color:#d1d1d6}
-.hp.ok{color:var(--ok)}.hp.bad{color:var(--bad)}
+.hp.ok{color:var(--ok)}.hp.st svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}.hp.st.off svg{stroke:#636366}.hp.st.off .sl2{stroke:#8e8e93}.hp.bad{color:var(--bad)}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#000c;z-index:3;padding:24px;text-align:center}
 .ovc{display:grid;gap:12px;justify-items:center;max-width:420px}.ovc h2{margin:0;font-size:30px}.ovc p{margin:0;color:#d1d1d6}.ovc .muted{color:var(--mute);font-size:15px}
 .res{font-size:56px;font-weight:700;color:var(--acc);line-height:1}
@@ -148,8 +148,10 @@ const SCALES=[['ionian','Jonisk (dur)','1 2 3 4 5 6 7','Kyrkotonarter'],['dorian
  ['mixolydian','Mixolydisk','1 2 3 4 5 6 b7','Kyrkotonarter'],['aeolian','Eolisk (ren moll)','1 2 b3 4 5 b6 b7','Kyrkotonarter'],['locrian','Lokrisk','1 b2 b3 4 b5 b6 b7','Kyrkotonarter'],
  ['majpent','Durpentatonisk','1 2 3 5 6','Pentatonik och blues'],['minpent','Mollpentatonisk','1 b3 4 5 b7','Pentatonik och blues'],['majblues','Durblues','1 2 b3 3 5 6','Pentatonik och blues'],['minblues','Mollblues','1 b3 4 b5 5 b7','Pentatonik och blues'],
  ['harmmin','Harmonisk moll','1 2 b3 4 5 b6 7','Moll'],['melmin','Melodisk moll','1 2 b3 4 5 6 7','Moll']];
-const CH={maj:'1 3 5',min:'1 b3 5',dim:'1 b3 b5',aug:'1 3 #5',sus2:'1 2 5',sus4:'1 4 5',maj7:'1 3 5 7',dom7:'1 3 5 b7',m7:'1 b3 5 b7',m7b5:'1 b3 b5 b7',dim7:'1 b3 b5 bb7',mmaj7:'1 b3 5 7','6':'1 3 5 6',m6:'1 b3 5 6','7sus4':'1 4 5 b7'};
-const CSYM={maj:'',min:'m',dim:'°',aug:'+',sus2:'sus2',sus4:'sus4',maj7:'maj7',dom7:'7',m7:'m7',m7b5:'m7b5',dim7:'°7',mmaj7:'m(maj7)','6':'6',m6:'m6','7sus4':'7sus4'};
+const CH={maj:'1 3 5',min:'1 b3 5',dim:'1 b3 b5',aug:'1 3 #5',sus2:'1 2 5',sus4:'1 4 5',maj7:'1 3 5 7',dom7:'1 3 5 b7',m7:'1 b3 5 b7',m7b5:'1 b3 b5 b7',dim7:'1 b3 b5 bb7',mmaj7:'1 b3 5 7','6':'1 3 5 6',m6:'1 b3 5 6','7sus4':'1 4 5 b7',maj9:'1 3 5 7 9',dom9:'1 3 5 b7 9',m9:'1 b3 5 b7 9','7b9':'1 3 5 b7 b9','7#9':'1 3 5 b7 #9','13':'1 3 5 b7 13','maj7#11':'1 3 5 7 #11',sus4b9:'1 4 5 b7 b9'};
+const CSYM={maj:'',min:'m',dim:'°',aug:'+',sus2:'sus2',sus4:'sus4',maj7:'maj7',dom7:'7',m7:'m7',m7b5:'m7b5',dim7:'°7',mmaj7:'m(maj7)','6':'6',m6:'m6','7sus4':'7sus4',maj9:'maj9',dom9:'9',m9:'m9','7b9':'7b9','7#9':'7#9','13':'13','maj7#11':'maj7#11',sus4b9:'sus4b9'};
+const ONE_T=[['maj7','maj7'],['dom7','7'],['m7','m7'],['m7b5','m7b5'],['dim7','°7'],['mmaj7','m(maj7)'],['6','6'],['m6','m6'],['7sus4','7sus4'],['maj','dur'],['min','moll'],['sus4','sus4'],['sus2','sus2'],['aug','+'],['dim','°'],['maj9','maj9'],['dom9','9'],['m9','m9'],['7b9','7b9'],['7#9','7#9'],['13','13'],['maj7#11','maj7#11'],['sus4b9','sus4b9']];
+const oneLab=q=>(ONE_T.find(x=>x[0]===q)||[q,q])[1];
 const KEYN=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const PROGS=[['251','ii–V–I i dur','ii7 V7 Imaj7'],['251m','ii–V–i i moll','iiø7 V7 i7'],['dia','Diatoniska fyrklanger','Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7'],['1645','I–vi–IV–V','I vi IV V'],['1564','I–V–vi–IV','I V vi IV'],
  ['blues','12-takters blues','I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7'],['mblues','Mollblues','i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7'],['autumn','Autumn Leaves','ii7 V7 Imaj7 IVmaj7 viiø7 III7 vi7'],
@@ -162,7 +164,7 @@ function parseRoman(tok){const m=tok.match(/^([b#]?)(VII|VI|V|IV|III|II|I|vii|vi
  else if(S==='7sus4'||S==='7sus')q='7sus4';else if(S==='')q=up?'maj':'min';else if(S==='m7')q='m7';else if(S==='m')q='min';else return null;
  return{tok,q,semi:(RSEMI[deg]+(m[1]==='b'?-1:m[1]==='#'?1:0)+12)%12,dl:m[1]+(deg+1)}}
 const parseProg=t=>String(t||'').trim().split(/[\s,|]+/).filter(Boolean).map(parseRoman);
-const fnOf=l=>{const n=l.replace(/[b#]/g,'');return n==='2'||n==='4'?'sus':n};
+const fnOf=l=>{const n=l.replace(/[b#]/g,'');return n==='2'||n==='4'?'sus':n==='9'||n==='11'||n==='13'?'ext':n};
 const IVALL=['b2','2','#2','b3','3','4','#4','b5','5','#5','b6','6','bb7','b7','7','b9','9','#9','11','#11','b13','13'];
 const IVPRE=[['Durtreklang','3 5'],['Molltreklang','b3 5'],['Guide tones','b3 3 b7 7'],['Dur fyrklang','3 5 7'],['Dominant 7','3 5 b7'],['Moll 7','b3 5 b7'],['Durskalan','2 3 4 5 6 7'],['Mollpentatonik','b3 4 5 b7'],['Alla inom oktaven','b2 2 b3 3 4 b5 5 b6 6 b7 7'],['Utvidgningar','b9 9 #9 11 #11 b13 13']];
 const DURS=[['t0','Fritt'],['t60','1 min'],['t180','3 min'],['t300','5 min'],['t600','10 min'],['c30','30 noter'],['c50','50 noter'],['c100','100 noter']];
@@ -171,14 +173,14 @@ function spell(rn,root,l){const L='CDEFGAB',LP=[0,2,4,5,7,9,11],ri=L.indexOf(rn[
  let d=((want-LP[li])%12+12)%12;if(d>6)d-=12;return L[li]+(d>0?'#'.repeat(d):'b'.repeat(-d))}
 const ivlOf=(root,labs,p)=>{const d=(p-root+12)%12;return labs.find(x=>(semi(x)+120)%12===d)||GENI[d]};
 /* ---------- tillstånd ---------- */
-const DEF=()=>({tab:'notes',sound:true,vol:.7,lefty:false,style:'min',acc:'rand',keyStart:'C',goalAcc:95,goalSpd:2,tun:'std',delay:2,frets:12,smart:true,
+const DEF=()=>({tab:'notes',sound:true,vol:.7,lefty:false,style:'min',acc:'rand',keyStart:'C',goalAcc:95,goalSpd:2,tun:'std',delay:2,frets:12,smart:true,rec:true,
  n:{ex:'name',dur:'t0',area:'all',notes:'all',findStr:'auto',findMode:'once',custom:[],own:[],ownG:{s:[1,2,3],lo:0,hi:4,mk:false,edited:false},pcs:[0,2,4,5,7,9,11]},
  iv:{root:-1,sel:['3','5','7'],rootFirst:true,showRoots:false,dur:'t0'},
- ch:{prog:'251',key:7,user:[],kind:'arp',tones:['1','3','5','7','6','sus'],dir:'up',from:'1',roots:true,dur:'t0'},
+ ch:{src:'prog',one:{types:['maj7'],root:0,chg:'root'},extMig:1,prog:'251',key:7,user:[],kind:'arp',tones:['1','3','5','7','6','sus','ext'],dir:'up',from:'1',roots:true,dur:'t0'},
  sc:{name:'ionian',root:9,from:0,dir:'up',str:'all',roots:true,names:5,dur:'t0'}});
 const KEY='greppa-v1';let cfg,stats,LASTTS=0;
 function merge(d,s){for(const k in s){const v=s[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],v);else if(v!==undefined)d[k]=v}return d}
-function norm(d){d=d||{};cfg=merge(DEF(),d.cfg||{});stats=Object.assign({},d.stats||{});for(const k of['m','c','cm','p','days','dm','best'])stats[k]=stats[k]||{};LASTTS=d.ts||0;if(!TUN[cfg.tun])cfg.tun='std';if(!cfg.iv.sel.length)cfg.iv.sel=['3']}
+function norm(d){d=d||{};cfg=merge(DEF(),d.cfg||{});stats=Object.assign({},d.stats||{});for(const k of['m','c','cm','p','days','dm','best'])stats[k]=stats[k]||{};LASTTS=d.ts||0;if(!TUN[cfg.tun])cfg.tun='std';if(!cfg.iv.sel.length)cfg.iv.sel=['3'];if(!cfg.ch.extMig){if(!cfg.ch.tones.includes('ext'))cfg.ch.tones.push('ext');cfg.ch.extMig=1}}
 let imported=false;
 try{const raw=localStorage.getItem(KEY);if(raw)norm(JSON.parse(raw));else{const old=localStorage.getItem('gnt-v1');norm({});if(old){const o=JSON.parse(old);if(o&&o.stats){importOld(o);imported=true}}}}catch(e){norm({})}
 function importOld(o){const st=o.stats||{};for(const k of['m','c','cm','p','days','best'])if(st[k])stats[k]=st[k];const c=o.cfg||{};for(const k of['sound','vol','lefty','acc','keyStart','goalAcc','goalSpd','tun'])if(c[k]!==undefined)cfg[k]=c[k];if(Array.isArray(c.chUser))cfg.ch.user=c.chUser}
@@ -309,11 +311,11 @@ function draw(name,items,key,extra){const sig=items.map(key).sort().join(',');le
   b=W_.bags[name]={sig,arr};if(arr.length>1&&key(arr[arr.length-1])===W_.last){const j=arr.findIndex(x=>key(x)!==W_.last);[arr[arr.length-1],arr[j]]=[arr[j],arr[arr.length-1]]}}
  return b.arr.pop()}
 const dkey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function record(mode,ok,dt,pc,s,f){dt=Math.min(dt,15000);const M=stats.m[mode]||(stats.m[mode]={n:0,ok:0,t:0});M.n++;if(ok)M.ok++;M.t+=dt;
+function record(mode,ok,dt,pc,s,f){dt=Math.min(dt,15000);if(cfg.rec){const M=stats.m[mode]||(stats.m[mode]={n:0,ok:0,t:0});M.n++;if(ok)M.ok++;M.t+=dt;
  if(s){const upd=c=>{c.n++;c.t+=dt;c.r=c.r==null?(ok?1:0):c.r*.7+(ok?.3:0);if(ok){c.ok++;c.e=c.e==null?dt:c.e*.7+dt*.3}};const kk=K(s,f);upd(stats.c[kk]||(stats.c[kk]={n:0,ok:0,t:0}));const cm=stats.cm[mode]||(stats.cm[mode]={});upd(cm[kk]||(cm[kk]={n:0,ok:0,t:0}))}
  const p=stats.p[pc]||(stats.p[pc]={n:0,ok:0});p.n++;if(ok)p.ok++;
  const dk=dkey(Date.now()),dd=stats.days[dk]||(stats.days[dk]={n:0,ok:0,t:0});dd.n++;dd.t+=dt;if(ok)dd.ok++;
- const dm=stats.dm[mode]||(stats.dm[mode]={}),de=dm[dk]||(dm[dk]={n:0,ok:0,t:0});de.n++;de.t+=dt;if(ok)de.ok++;
+ const dm=stats.dm[mode]||(stats.dm[mode]={}),de=dm[dk]||(dm[dk]={n:0,ok:0,t:0});de.n++;de.t+=dt;if(ok)de.ok++}
  const S=W_.S;S.n++;S.t+=dt;if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
  if(S.cnt&&S.n>=S.cnt&&S.running){S.tEnd=now();S.running=false;W_.lock=true;setTimeout(finish,700)}
  save();hud()}
@@ -325,6 +327,10 @@ function areaCells(){const a=cfg.n.area,r=[],add=(ss,lo,hi,mk)=>{for(const s of 
 const noteOk=pc=>cfg.n.notes==='all'||(cfg.n.notes==='pick'?cfg.n.pcs.includes(pc):(cfg.n.notes==='nat')===NAT.includes(pc));
 const progTxt=()=>{const c=cfg.ch;if(String(c.prog).startsWith('u:')){const u=c.user.find(x=>'u:'+x.id===c.prog);if(u)return u.t}return(PROGS.find(p=>p[0]===c.prog)||PROGS[0])[2]};
 const progName=()=>{const c=cfg.ch;if(String(c.prog).startsWith('u:')){const u=c.user.find(x=>'u:'+x.id===c.prog);if(u)return u.n}return(PROGS.find(p=>p[0]===c.prog)||PROGS[0])[1]};
+function genOne(prev){const c=cfg.ch.one,T=c.types.length?c.types:['maj7'],rnd=a=>a[Math.floor(Math.random()*a.length)],rr=()=>Math.floor(Math.random()*12);
+ if(!prev)return{root:c.root<0?rr():c.root,q:rnd(T)};let root=prev.root,q=T.includes(prev.q)?prev.q:rnd(T);
+ if(c.chg==='root'||c.chg==='both'){let r;do r=rr();while(r===prev.root);root=r}
+ if((c.chg==='type'||c.chg==='both')&&T.length>1){let t;do t=rnd(T);while(t===prev.q);q=t}return{root,q}}
 function newQ(){const W=W_;W.flash=null;W.lock=false;W.q=null;W.kp=Array.from({length:12},pref);const m=W.mode;
  if(m==='name'||m==='find'){const ac=areaCells(),cells=ac.filter(([s,f])=>noteOk(pcOf(s,f)));if(!cells.length){W.q={type:'empty'};return renderWo()}
   if(m==='name'){const[s,f]=draw('cell',cells,c=>K(c[0],c[1]),c=>weakX(stats.c[K(c[0],c[1])]));W.last=K(s,f);const pc=pcOf(s,f);W.q={type:'name',s,f,pc,pref:W.kp[pc]}}
@@ -339,6 +345,10 @@ function newQ(){const W=W_;W.flash=null;W.lock=false;W.q=null;W.kp=Array.from({l
   let str=0;if(c.str==='one'){W.scS=W.scS?(W.scS%6)+1:1+Math.floor(Math.random()*6);str=W.scS}
   const st=c.from<0?Math.floor(Math.random()*labs.length):Math.min(c.from,labs.length-1),rot=[...labs.slice(st),...labs.slice(0,st)];
   W.q={type:'scale',sc,labs,root,rn:KEYN[root],dir,str,from:rot[0],seq:dir==='up'?[...rot,rot[0]]:[rot[0],...rot.slice(1).reverse(),rot[0]],i:0,found:new Map()}}
+ else if(m==='chord'&&cfg.ch.src==='one'){const c=cfg.ch,cur=W.oneNext||genOne(null);W.oneNext=genOne(cur);W.oneN=(W.oneN||0)+1;
+  const ch={q:cur.q,dl:'1',semi:0},key=cur.root,root=key,rn=KEYN[key],labs=CH[ch.q].split(' ');let sel=labs.filter(l=>c.tones.includes(fnOf(l)));if(!sel.length)sel=labs;
+  const dir=c.dir==='alt'?(W.lastDir==='up'?'down':'up'):c.dir;W.lastDir=dir;let st=sel.findIndex(l=>fnOf(l)===c.from);if(st<0)st=0;const rot=[...sel.slice(st),...sel.slice(0,st)];
+  W.q={type:'chord',one:true,kind:c.kind,key,ci:W.oneN-1,len:0,ch,root,rn,name:rn+CSYM[ch.q],next:KEYN[W.oneNext.root]+CSYM[W.oneNext.q],labs,sel,seq:rot.length>1?(dir==='up'?[...rot,rot[0]]:[rot[0],...rot.slice(1).reverse(),rot[0]]):rot,i:0,found:new Map(),need:new Set(sel)}}
  else if(m==='chord'){const c=cfg.ch,txt=progTxt(),prog=parseProg(txt).filter(Boolean);if(!prog.length){W.q={type:'empty'};return renderWo()}
   let C=W.ch;if(!C||C.txt!==txt)C=W.ch={txt,ci:-1,key:null};C.ci++;if(C.ci>=prog.length||C.key==null){C.ci=0;C.key=c.key<0?Math.floor(Math.random()*12):c.key}
   const ch=prog[C.ci],key=C.key,root=(key+ch.semi)%12,rn=spell(KEYN[key],key,ch.dl),labs=CH[ch.q].split(' ');let sel=labs.filter(l=>c.tones.includes(fnOf(l)));if(!sel.length)sel=labs;
@@ -384,25 +394,26 @@ function cellPlay(s,f){const W=W_,q=W.q,k=K(s,f);if(!q||q.type==='empty')return 
 const isPort=()=>innerHeight>innerWidth;
 function startWorkout(){const t=cfg.tab,W=W_;W.mode=t==='notes'?cfg.n.ex:t;const g=grpOf(W.mode),dur=g.dur||'t0';
  W.S={n:0,ok:0,t:0,streak:0,best:0,running:false,done:false,started:false,end:Infinity,t0:0,cnt:dur[0]==='c'?+dur.slice(1):0,len:dur[0]==='t'?+dur.slice(1):0,dur};
- W.ch=null;W.bags={};W.last=null;W.nextRoot=null;W.lastDir='down';W.scS=0;W.peek=new Map();W.on=true;W.paused=true;
+ W.ch=null;W.oneNext=null;W.oneN=0;W.bags={};W.last=null;W.nextRoot=null;W.lastDir='down';W.scS=0;W.peek=new Map();W.on=true;W.paused=true;
  $('#wo').hidden=false;document.body.style.overflow='hidden';newQ();ov()}
 function begin(){const S=W_.S;S.started=S.running=true;S.t0=now();S.end=S.len?now()+S.len*1000:Infinity;W_.paused=false;W_.t0=now();W_.pauseAt=0;ov();renderWo()}
 function pauseW(){if(W_.paused||!W_.S.running)return;W_.paused=true;W_.pauseAt=now();ov();renderWo()}
 function resume(){const t=now(),dp=t-(W_.pauseAt||t),S=W_.S;if(S.running){S.end+=dp;S.t0+=dp}W_.t0+=dp;W_.paused=false;W_.pauseAt=0;ov();renderWo()}
 function finish(){const S=W_.S,W=W_;if(S.done)return;S.running=false;S.done=true;W.lock=true;
- const k=W.mode+'-'+S.dur,b=stats.best[k],a=S.n?S.t/S.n:0;S.rec=S.cnt?S.n>0&&S.ok/S.n>=.8&&(!b||a<b.a):S.ok>0&&(!b||S.ok>b.ok);if(S.rec)stats.best[k]={ok:S.ok,n:S.n,a};save();ov()}
+ const k=W.mode+'-'+S.dur,b=stats.best[k],a=S.n?S.t/S.n:0;S.rec=S.cnt?S.n>0&&S.ok/S.n>=.8&&(!b||a<b.a):S.ok>0&&(!b||S.ok>b.ok);if(!cfg.rec)S.rec=false;if(S.rec)stats.best[k]={ok:S.ok,n:S.n,a};save();ov()}
 function exitWorkout(){const W=W_;if(!W.on)return;W.on=false;$('#wo').hidden=true;document.body.style.overflow='';saveLocal();const S=W.S;render();
- if(S.n)openSheet('Passet',`<div class="ovc" style="margin:auto;padding:10px 0 4px"><div class="res">${S.ok}/${S.n}</div><p>${pct(S.ok,S.n)} rätt · ${sec(S.t/S.n)} per svar · längsta svit ${S.best}</p>${S.rec?'<p style="color:var(--ok)">Nytt rekord!</p>':''}</div><div class="pillbar" style="justify-content:center"><button class="pill pri" data-v="again">Kör igen</button><button class="pill" data-v="close">Klar</button></div>`,v=>{closeSheet();if(v==='again')startWorkout()})}
+ if(S.n)openSheet('Passet',`<div class="ovc" style="margin:auto;padding:10px 0 4px"><div class="res">${S.ok}/${S.n}</div>${cfg.rec?'':'<p class="muted">Statistiken sparades inte för det här passet.</p>'}<p>${pct(S.ok,S.n)} rätt · ${sec(S.t/S.n)} per svar · längsta svit ${S.best}</p>${S.rec?'<p style="color:var(--ok)">Nytt rekord!</p>':''}</div><div class="pillbar" style="justify-content:center"><button class="pill pri" data-v="again">Kör igen</button><button class="pill" data-v="close">Klar</button></div>`,v=>{closeSheet();if(v==='again')startWorkout()})}
 function ov(){const o=$('#wov'),S=W_.S,L=durName(S.dur);
  if(S.done){o.hidden=false;o.innerHTML=`<div class="ovc"><h2>${S.cnt?`${S.cnt} noter klara`:'Tiden är ute'}</h2><div class="res">${S.cnt?sec(S.t/Math.max(1,S.n)):S.ok+' rätt'}</div><p>${S.ok} rätt, ${S.n-S.ok} fel (${pct(S.ok,S.n)})${S.cnt?' · per svar':''}</p>${S.rec?'<p style="color:var(--ok)">Nytt rekord!</p>':''}<div class="pillbar"><button class="pill pri" data-ov="again">Kör igen</button><button class="pill" data-ov="exit">Avsluta</button></div></div>`;return}
  if(!S.started){o.hidden=false;o.innerHTML=`<div class="ovc"><h2>${MODES[W_.mode]}</h2><p>${esc(L)} · ${esc(woTitle())}</p><button class="pill pri" data-ov="go" style="height:58px;padding:0 34px;font-size:20px">Tryck för att börja</button><p class="muted">Håll inne var som helst för att avsluta.<br>Tryck på klockan uppe till vänster för att pausa.</p></div>`;return}
  if(W_.paused){o.hidden=false;o.innerHTML=`<div class="ovc"><h2>Pausad</h2><button class="pill pri" data-ov="resume" style="height:54px;padding:0 30px">Fortsätt</button><p class="muted">Håll inne för att avsluta.</p></div>`;return}
  o.hidden=true}
 function woTitle(){const m=W_.mode;if(m==='name'||m==='find')return areaName();if(m==='ivl')return`${cfg.iv.root<0?'slumpad grundton':'grundton '+KEYN[cfg.iv.root]} · ${cfg.iv.sel.join(' ')}`;
+ if(m==='chord'&&cfg.ch.src==='one')return`${cfg.ch.one.types.map(oneLab).join(', ')} · ${cfg.ch.one.root<0?'slumpad grundton':'från '+KEYN[cfg.ch.one.root]}`;
  if(m==='chord')return`${progName()} i ${cfg.ch.key<0?'slumpad tonart':KEYN[cfg.ch.key]}`;const sc=SCALES.find(x=>x[0]===cfg.sc.name)||SCALES[0];return`${cfg.sc.root<0?'Slumpad':KEYN[cfg.sc.root]} ${sc[1].toLowerCase()}`}
 function hud(){const S=W_.S;if(!S)return;const tn=W_.paused&&W_.pauseAt?W_.pauseAt:now();
  const t=S.cnt?`${Math.min(S.n,S.cnt)}/${S.cnt}`:S.len?(S.running?fmt(S.end-tn):S.done?'0:00':fmt(S.len*1000)):(S.started?fmt((S.running?tn:(S.tEnd||tn))-S.t0):'0:00');
- $('#hud').innerHTML=`<button class="hp" data-ov="pause" aria-label="Pausa">${W_.paused?'▶':'❚❚'} ${t}</button><span class="hp"><span style="color:var(--ok)">✓${S.ok}</span><span style="color:var(--bad)">✗${S.n-S.ok}</span></span>`}
+ const hh=`<button class="hp" data-ov="pause" aria-label="Pausa">${W_.paused?'▶':'❚❚'} ${t}</button><span class="hp"><span style="color:var(--ok)">✓${S.ok}</span><span style="color:var(--bad)">✗${S.n-S.ok}</span></span><button class="hp st${cfg.rec?'':' off'}" data-ov="rec" aria-label="${cfg.rec?'Statistiken sparas – tryck för att stänga av':'Statistiken sparas inte – tryck för att slå på'}"><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20V10M20 20V4"/>${cfg.rec?'':'<path d="M3 3l18 18" class="sl2"/>'}</svg></button>`;const he=$('#hud');if(he._h!==hh){he.innerHTML=hh;he._h=hh}}
 setInterval(()=>{if(W_.on&&W_.S&&W_.S.running&&!W_.paused){if(now()>=W_.S.end)finish();hud()}},250);
 function keysHtml(q){const st=cfg.keyStart==='A'?9:0,ord=[...Array(12).keys()].sort((a,b)=>(a-st+12)%12-(b-st+12)%12),natOnly=cfg.n.notes==='nat',list=natOnly?ord.filter(p=>NAT.includes(p)):ord;
  return`<div class="keys${natOnly?' n7':''}" id="wk">${list.map(p=>`<button class="k${NAT.includes(p)?'':' acc'}${q.done&&p===q.pc?' ok':''}${q.done&&!q.ok&&p===q.got?' bad':''}" data-pc="${p}">${nm(p,W_.kp[p])}</button>`).join('')}</div>`}
@@ -413,7 +424,7 @@ function renderPrompt(){const q=W_.q,e=$('#wp'),hid=(W_.paused||!W_.S.started)&&
  else if(q.type==='find'){const left=q.targets.length-q.found.size;h=`<div class="big1 acc">${hid?'?':esc(nm(q.pc,q.pref))}</div><div class="ttl"${!q.str&&cfg.n.findMode==='once'?' hidden':''}>${q.str?`på sträng ${q.str} (${esc(dn(pcOf(q.str,0)))})`:cfg.n.findMode==='once'?'':`${left} av ${q.targets.length} kvar`}</div><button class="skip" data-act="skip">Visa svaret</button>`}
  else if(q.type==='ivl')h=`<div class="ttl">Grundton</div><div class="big1">${esc(q.rn)}</div>${chips(q)}<button class="skip" data-act="skip">Visa</button>`;
  else if(q.type==='scale')h=`<div class="ttl">${esc(q.sc[1])}${q.from!=='1'?' · från '+esc(q.from):''}${q.str?' · sträng '+q.str:''}</div><div class="big1">${esc(q.rn)}</div>${chips(q)}${q.showAll?'':'<button class="skip" data-act="skip">Visa</button>'}${cfg.sc.root<0&&W_.nextRoot!=null?`<div class="nx">Nästa grundton<b>${esc(KEYN[W_.nextRoot])}</b></div>`:''}`;
- else if(q.type==='chord')h=`<div class="ttl">${esc(progName())} · ${esc(KEYN[q.key])} (${q.ci+1}/${q.len})</div><div class="big1 ch">${esc(q.name)}</div>${chips(q)}${q.showAll?'':'<button class="skip" data-act="skip">Visa</button>'}<div class="nx">Nästa ackord<b>${esc(q.next)}</b></div>`;
+ else if(q.type==='chord')h=`<div class="ttl">${q.one?'Ett ackord':`${esc(progName())} · ${esc(KEYN[q.key])} (${q.ci+1}/${q.len})`}</div><div class="big1 ch"${q.name.length>5?` style="font-size:min(${(12*5.5/q.name.length).toFixed(1)}vw,${Math.round(60*5.5/q.name.length)}px)"`:''}>${esc(q.name)}</div>${chips(q)}${q.showAll?'':'<button class="skip" data-act="skip">Visa</button>'}<div class="nx">Nästa ackord<b>${esc(q.next)}</b></div>`;
  e.innerHTML=h+`<div class="fbk" id="wfb"></div>`;fb(W_.fbt||'',W_.fbo);$('#wkb').innerHTML=q&&q.type==='name'&&!isPort()?keysHtml(q):''}
 function renderBoard(){const q=W_.q,host=$('#wb'),port=isPort();const m=W_.mode,hi=m==='name'||m==='find'?12:cfg.frets;
  const r=host.getBoundingClientRect(),cs=getComputedStyle(host),pw=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ph=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
@@ -421,14 +432,14 @@ function renderBoard(){const q=W_.q,host=$('#wb'),port=isPort();const m=W_.mode,
  board(host,{lo:0,hi,vert:port,box,cell:cellPlay,onCell:tap,dimF:q&&q.str?(s=>s!==q.str):null})}
 function renderWo(){if(!W_.on)return;const w=$('#wo'),port=isPort();w.classList.toggle('port',port);w.classList.toggle('land',!port);
  if(port){$('#wb').style.width=Math.round(Math.min(innerWidth*.56,innerHeight*.42))+'px'}else $('#wb').style.width='';
- hud();renderPrompt();const hw=$('#hud').getBoundingClientRect().right;$('#wp').style.paddingLeft=port?'':Math.round(hw+14)+'px';$('#wp').style.paddingRight=port?'':Math.round(hw*.4+14)+'px';renderBoard()}
+ hud();renderPrompt();const hr=$('#hud').getBoundingClientRect(),hw=hr.right;$('#wb').style.paddingTop='';if(port){const wr=$('#wb').getBoundingClientRect();if(hr.right>wr.left+4)$('#wb').style.paddingTop=Math.round(hr.bottom-wr.top+8)+'px'}$('#wp').style.paddingLeft=port?'':Math.round(hw+14)+'px';$('#wp').style.paddingRight=port?'':Math.round(hw*.4+14)+'px';renderBoard()}
 /* knappar i övningen hanteras vid pointerup (pålitligt i iOS); click är reserv */
 let woPd=null,woPu=0;
 $('#wo').addEventListener('pointerdown',e=>{woPd={x:e.clientX,y:e.clientY,t:now()}});
 $('#wo').addEventListener('pointerup',e=>{const d=woPd;woPd=null;if(W_.ignore||!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||now()-d.t>650)return;
  const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!el.closest('[data-ov],[data-pc],[data-act]'))return;woPu=now();woAct(el)});
 $('#wo').addEventListener('click',e=>{if(W_.ignore||now()-woPu<800)return;woAct(e.target)});
-function woAct(t){const e={target:t};const o=e.target.closest('[data-ov]');if(o){const v=o.dataset.ov;if(v==='go')begin();else if(v==='resume')resume();else if(v==='pause')W_.paused?resume():pauseW();else if(v==='again')startWorkout();else if(v==='exit')exitWorkout();return}
+function woAct(t){const e={target:t};const o=e.target.closest('[data-ov]');if(o){const v=o.dataset.ov;if(v==='go')begin();else if(v==='resume')resume();else if(v==='pause')W_.paused?resume():pauseW();else if(v==='again')startWorkout();else if(v==='exit')exitWorkout();else if(v==='rec'){cfg.rec=!cfg.rec;save();hud();toast(cfg.rec?'Statistiken sparas':'Statistiken sparas inte')}return}
  const k=e.target.closest('[data-pc]');if(k){answer(+k.dataset.pc);return}if(e.target.closest('[data-act=skip]'))doSkip()}
 /* håll inne för att avsluta */
 let hold=null;
@@ -457,7 +468,10 @@ function pickIvl(){const draw_=()=>`${gridHtml(IVALL.map(l=>[l,l]),'',false).rep
  const on=v=>{if(v==='#all')cfg.iv.sel=[...IVALL];else if(v==='#none')cfg.iv.sel=['3'];else if(v==='#pre'){openSheet('Förval',listHtml(IVPRE.map(([n,l])=>[l,n,l]),''),v2=>{cfg.iv.sel=v2.split(' ');save();render();openSheet('Intervall',html(),on)});return}
   else{const s=new Set(cfg.iv.sel);s.has(v)?s.size>1&&s.delete(v):s.add(v);cfg.iv.sel=IVALL.filter(l=>s.has(l))}save();render();$('#shBody').innerHTML=html()};
  openSheet('Intervall',html(),on)}
-function pickTones(){const T=[['1','1'],['3','3'],['5','5'],['7','7'],['6','6'],['sus','2/4 (sus)']];const html=()=>`<p class="hint">Vilka ackordtoner ska hittas? Valet gäller funktionen, så 3 betyder b3 i ett mollackord.</p><div class="grid4">${T.map(([v,l])=>`<button class="gb${cfg.ch.tones.includes(v)?' on':''}${l.length>3?' sm':''}" data-v="${v}">${l}</button>`).join('')}</div><div class="pillbar"><button class="pill" data-v="#all">Alla</button><button class="pill" data-v="#37">Guide tones (3 7)</button><button class="pill" data-v="#1">Bara grundton</button></div>`;
+function pickTypes(){const P=[['Fyrklanger','maj7 dom7 m7 m7b5'],['Alla sjuackord','maj7 dom7 m7 m7b5 dim7 mmaj7'],['Treklanger','maj min dim aug'],['Utvidgade','maj9 dom9 m9 7b9 7#9 13 maj7#11 sus4b9']];
+ const html=()=>`<p class="hint">Välj en eller flera ackordtyper.</p><div class="grid4">${ONE_T.map(([v,l])=>`<button class="gb${cfg.ch.one.types.includes(v)?' on':''}${l.length>4?' sm':''}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div><div class="lh">Snabbval</div><div class="pillbar" style="margin-top:6px">${P.map(([n,t])=>`<button class="pill" data-v="#${t}">${n}</button>`).join('')}</div>`;
+ openSheet('Ackordtyp',html(),v=>{if(v[0]==='#')cfg.ch.one.types=v.slice(1).split(' ');else{const s=new Set(cfg.ch.one.types);s.has(v)?s.size>1&&s.delete(v):s.add(v);cfg.ch.one.types=ONE_T.map(x=>x[0]).filter(x=>s.has(x))}save();render();$('#shBody').innerHTML=html()})}
+function pickTones(){const T=[['1','1'],['3','3'],['5','5'],['7','7'],['6','6'],['sus','2/4 (sus)'],['ext','9/11/13']];const html=()=>`<p class="hint">Vilka ackordtoner ska hittas? Valet gäller funktionen, så 3 betyder b3 i ett mollackord.</p><div class="grid4">${T.map(([v,l])=>`<button class="gb${cfg.ch.tones.includes(v)?' on':''}${l.length>3?' sm':''}" data-v="${v}">${l}</button>`).join('')}</div><div class="pillbar"><button class="pill" data-v="#all">Alla</button><button class="pill" data-v="#37">Guide tones (3 7)</button><button class="pill" data-v="#1">Bara grundton</button></div>`;
  openSheet('Ackordtoner',html(),v=>{if(v==='#all')cfg.ch.tones=T.map(x=>x[0]);else if(v==='#37')cfg.ch.tones=['3','7'];else if(v==='#1')cfg.ch.tones=['1'];else{const s=new Set(cfg.ch.tones);s.has(v)?s.size>1&&s.delete(v):s.add(v);cfg.ch.tones=[...s]}save();render();$('#shBody').innerHTML=html()})}
 function pickProg(){const key=cfg.ch.key<0?0:cfg.ch.key,show=t=>parseProg(t).map(x=>x?spell(KEYN[key],key,x.dl)+CSYM[x.q]:'?').join(' ');
  const html=()=>listHtml([...PROGS.map(([v,n,t])=>[v,n,t,'Färdiga följder']),...cfg.ch.user.map(u=>['u:'+u.id,u.n,u.t,'Dina följder'])],cfg.ch.prog)+
@@ -507,14 +521,15 @@ const ownSum=()=>{const g=cfg.n.ownG;return g.edited||!g.s.length?`${cfg.n.own.l
 const areaName=()=>{const a=AREAS().find(x=>x[0]===cfg.n.area);return a?a[1]:'Hela halsen'};
 const DIRS=[['up','Stigande'],['down','Fallande'],['alt','Växla']];
 function tabNotes(){const n=cfg.n;return`<h2 class="sec">Noter</h2><div class="card">${big('Övning',MODES[n.ex],'n.ex',true,n.ex==='name'?'En position markeras – välj tonen':'En ton visas – tryck där den sitter')}${big('Område',areaName(),'n.area',true,n.area==='own'?ownSum():'')}${n.area==='own'?row('Ändra eget område','Redigera','n.own'):''}</div>
- <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Längd',durName(n.dur),'n.dur')}${row('Toner',n.notes==='pick'?n.pcs.map(dn).join(' '):{all:'Alla',nat:'Bara stamtoner',acc:'Bara förtecken'}[n.notes],'n.notes')}${n.ex==='find'?row('Hitta tonen',n.findMode==='once'?'En gång':'På alla platser','n.findMode'):''}${n.ex==='find'?row('Ange sträng',{auto:'När det behövs',on:'Alltid',off:'Aldrig'}[n.findStr],'n.findStr'):''}${tog('Smart repetition','smart')}</div>
+ <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Längd',durName(n.dur),'n.dur')}${row('Toner',n.notes==='pick'?n.pcs.map(dn).join(' '):{all:'Alla',nat:'Bara stamtoner',acc:'Bara förtecken'}[n.notes],'n.notes')}${n.ex==='find'?row('Hitta tonen',n.findMode==='once'?'En gång':'På alla platser','n.findMode'):''}${n.ex==='find'?row('Ange sträng',{auto:'När det behövs',on:'Alltid',off:'Aldrig'}[n.findStr],'n.findStr'):''}${tog('Smart repetition','smart')}${tog('Spara statistik','rec')}</div>
  <p class="hint">Smart repetition ger positioner du nyligen missat eller är långsam på lite oftare.</p>`}
 function tabIvl(){const c=cfg.iv,pre=IVPRE.find(x=>x[1].split(' ').sort().join()===[...c.sel].sort().join());return`<h2 class="sec">Intervall</h2><div class="card">${big('Intervall',pre?`${pre[0]} (${pre[1]})`:c.sel.join(' '),'iv.sel',true)}${big('Grundton',c.root<0?'Slumpad':KEYN[c.root],'iv.root',false)}</div>
- <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Längd',durName(c.dur),'iv.dur')}${tog('Hitta grundtonen först','iv.rootFirst')}${tog('Visa grundtonerna','iv.showRoots')}</div>`}
-function tabChord(){const c=cfg.ch;return`<h2 class="sec">Ackord</h2><div class="card">${big('Följd',progName(),'ch.prog',false,progTxt())}${big('Tonart',c.key<0?'Slumpad':KEYN[c.key]+'-dur','ch.key',false)}</div>
- <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Övning',c.kind==='arp'?'Arpeggio – i ordning':'Ackord – valfri ordning','ch.kind')}${row('Toner att hitta',c.tones.map(t=>t==='sus'?'2/4':t).join(' '),'ch.tones')}${c.kind==='arp'?row('Riktning',DIRS.find(x=>x[0]===c.dir)[1],'ch.dir')+row('Börja på',c.from,'ch.from'):''}${row('Längd',durName(c.dur),'ch.dur')}${tog('Visa ackordens grundtoner','ch.roots')}</div>`}
+ <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Längd',durName(c.dur),'iv.dur')}${tog('Hitta grundtonen först','iv.rootFirst')}${tog('Visa grundtonerna','iv.showRoots')}${tog('Spara statistik','rec')}</div>`}
+const CHG={root:'Byt grundton',type:'Byt ackordtyp',both:'Byt båda',none:'Samma ackord'};
+function tabChord(){const c=cfg.ch,one=c.src==='one';return`<h2 class="sec">Ackord</h2><div class="card">${big('Läge',one?'Ett ackord':'Ackordföljd','ch.src',true,one?'ett ackord i taget, i olika tonarter':'en följd i en vald tonart')}${one?big('Ackordtyp',c.one.types.map(oneLab).join(', '),'ch.types',false)+big('Grundton',c.one.root<0?'Slumpad':KEYN[c.one.root],'ch.oroot',false):big('Följd',progName(),'ch.prog',false,progTxt())+big('Tonart',c.key<0?'Slumpad':KEYN[c.key]+'-dur','ch.key',false)}</div>
+ <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Övning',c.kind==='arp'?'Arpeggio – i ordning':'Ackord – valfri ordning','ch.kind')}${row('Toner att hitta',c.tones.map(t=>t==='sus'?'2/4':t==='ext'?'9/11/13':t).join(' '),'ch.tones')}${c.kind==='arp'?row('Riktning',DIRS.find(x=>x[0]===c.dir)[1],'ch.dir')+row('Börja på',c.from,'ch.from'):''}${one?row('Vid varje nytt ackord',CHG[c.one.chg],'ch.chg'):''}${row('Längd',durName(c.dur),'ch.dur')}${tog('Visa ackordens grundtoner','ch.roots')}${tog('Spara statistik','rec')}</div>`}
 function tabScale(){const c=cfg.sc,sc=SCALES.find(x=>x[0]===c.name)||SCALES[0],labs=sc[2].split(' ');return`<h2 class="sec">Skalor</h2><div class="card">${big('Skala',sc[1],'sc.name',false,sc[2].replace(/ /g,' · '))}${big('Grundton',c.root<0?'Slumpad':KEYN[c.root],'sc.root',false)}</div>
- <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Riktning',DIRS.find(x=>x[0]===c.dir)[1],'sc.dir')}${row('Startsteg',c.from<0?'Slumpat':`${labs[Math.min(c.from,labs.length-1)]} till ${labs[Math.min(c.from,labs.length-1)]}`,'sc.from')}${row('Strängar',c.str==='one'?'En sträng i taget':'Hela halsen','sc.str')}${row('Visa tonnamnen efteråt',c.names<0?'Av':c.names===0?'Tills jag trycker':c.names+' s','sc.names')}${row('Längd',durName(c.dur),'sc.dur')}${tog('Visa grundtonerna','sc.roots')}</div>`}
+ <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Riktning',DIRS.find(x=>x[0]===c.dir)[1],'sc.dir')}${row('Startsteg',c.from<0?'Slumpat':`${labs[Math.min(c.from,labs.length-1)]} till ${labs[Math.min(c.from,labs.length-1)]}`,'sc.from')}${row('Strängar',c.str==='one'?'En sträng i taget':'Hela halsen','sc.str')}${row('Visa tonnamnen efteråt',c.names<0?'Av':c.names===0?'Tills jag trycker':c.names+' s','sc.names')}${row('Längd',durName(c.dur),'sc.dur')}${tog('Visa grundtonerna','sc.roots')}${tog('Spara statistik','rec')}</div>`}
 /* statistik */
 let SM='all',HM='spd',DM='spd',weakKeys=[];
 const accHue=a=>{const g=cfg.goalAcc/100;return a>=g?120:Math.round(48*Math.max(0,Math.min(1,(a-(g-.35))/.35)))};
@@ -534,7 +549,7 @@ function tabStats(){const src=SM==='all'?null:SM,days=src?(stats.dm[src]||{}):st
  const cells=src?(stats.cm[src]||{}):stats.c;
  const ws=Object.entries(cells).filter(([k,c])=>c.n>=3).map(([k,c])=>[k,c,(1-c.ok/c.n)*4+(c.ok?spd(c):c.t/c.n)/(gs*1000)]).filter(x=>x[2]>1||x[1].ok<x[1].n).sort((a,b)=>b[2]-a[2]).slice(0,8);weakKeys=ws.map(x=>x[0]);
  const dpts=Object.entries(days).filter(([k,d])=>d.n>=5).sort().slice(-30).map(([k,d])=>({l:new Date(k+'T12:00').toLocaleDateString('sv-SE',{day:'numeric',month:'short'}),y:DM==='spd'?d.t/d.n/1000:100*d.ok/d.n}));
- return`<h2 class="sec">Statistik</h2><div class="chips" id="smode">${[['all','Alla'],...Object.entries(MODES)].map(([v,n])=>`<button class="chip${SM===v?' on':''}" data-sm="${v}">${n}</button>`).join('')}</div>
+ return`<h2 class="sec">Statistik</h2>${cfg.rec?'':'<p class="hint" style="color:var(--warn)">Statistiken sparas inte just nu. Slå på den under kugghjulet eller på övningsflikarna.</p>'}<div class="chips" id="smode">${[['all','Alla'],...Object.entries(MODES)].map(([v,n])=>`<button class="chip${SM===v?' on':''}" data-sm="${v}">${n}</button>`).join('')}</div>
  <div style="height:12px"></div><div class="card two"><div class="gl"><h4>Träffsäkerhet · ${per}</h4><div class="gv ${S0.n?(acc>=ga?'ok':'w'):''}">${S0.n?Math.round(acc)+' %':'–'}</div><div class="gbar"><i style="width:${acc}%;background:${acc>=ga?'var(--ok)':'var(--warn)'}"></i><b style="left:calc(${ga}% - 1px)"></b></div><h4>Mål ${ga} %</h4></div>
  <div class="gl"><h4>Snabbhet · ${per}</h4><div class="gv ${S0.n?(sp<=gs?'ok':'w'):''}">${S0.n?sec(sp*1000):'–'}</div><div class="gbar"><i style="width:${Math.min(100,sp/(gs*2)*100)}%;background:${sp<=gs?'var(--ok)':'var(--warn)'}"></i><b style="left:calc(50% - 1px)"></b></div><h4>Mål ${sec(gs*1000)} · kortare är bättre</h4></div></div>
  <h2 class="sec">Karta per position</h2><div class="card"><div class="gl" style="padding-bottom:6px"><div class="chips">${[['spd','Snabbhet'],['acc','Träffsäkerhet']].map(([v,n])=>`<button class="chip${HM===v?' on':''}" data-hm="${v}">${n}</button>`).join('')}</div></div>
@@ -565,7 +580,8 @@ $('#tabc').addEventListener('click',e=>{const sm=e.target.closest('[data-sm]'),h
   'n.findMode':()=>pickList('Hitta tonen',[['once','En gång','ett rätt tryck räcker – sedan visas alla platser kort'],['all','På alla platser','hitta tonen överallt i området innan nästa']],n.findMode,v=>n.findMode=v),'n.dur':()=>durPick(n),'n.notes':()=>pickList('Toner',[['all','Alla toner'],['nat','Bara stamtoner'],['acc','Bara förtecken'],['pick','Välj toner …',n.notes==='pick'?n.pcs.map(dn).join(' '):'']],n.notes,v=>{if(v==='pick')setTimeout(pickPcs,0);else n.notes=v}),
   'n.findStr':()=>pickList('Ange sträng',[['auto','När det behövs','när bara en del av tonens platser ingår i området (vid ”En gång” bara för svaga positioner)'],['on','Alltid'],['off','Aldrig']],n.findStr,v=>n.findStr=v),
   'iv.sel':pickIvl,'iv.root':()=>pickGrid('Grundton',ROOTS,iv.root,v=>iv.root=+v),'iv.dur':()=>durPick(iv),
-  'ch.prog':pickProg,'ch.key':()=>pickGrid('Tonart',ROOTS,ch.key,v=>ch.key=+v),'ch.kind':()=>pickList('Övning',[['arp','Arpeggio','tonerna i ordning, från 1 till 1'],['chord','Ackord','alla valda toner i valfri ordning']],ch.kind,v=>ch.kind=v),
+  'ch.prog':pickProg,'ch.src':()=>pickList('Läge',[['prog','Ackordföljd','gå igenom en följd i en vald tonart'],['one','Ett ackord','ett ackord i taget – nästa visas i förväg']],ch.src,v=>ch.src=v),
+  'ch.types':pickTypes,'ch.oroot':()=>pickGrid('Grundton',ROOTS,ch.one.root,v=>ch.one.root=+v),'ch.chg':()=>pickList('Vid varje nytt ackord',Object.entries(CHG),ch.one.chg,v=>ch.one.chg=v),'ch.key':()=>pickGrid('Tonart',ROOTS,ch.key,v=>ch.key=+v),'ch.kind':()=>pickList('Övning',[['arp','Arpeggio','tonerna i ordning, från 1 till 1'],['chord','Ackord','alla valda toner i valfri ordning']],ch.kind,v=>ch.kind=v),
   'ch.tones':pickTones,'ch.dir':()=>pickList('Riktning',DIRS,ch.dir,v=>ch.dir=v),'ch.from':()=>pickGrid('Börja på',[['1','1'],['3','3'],['5','5'],['7','7']],ch.from,v=>ch.from=v),'ch.dur':()=>durPick(ch),
   'sc.name':()=>pickList('Skala',SCALES.map(([v,n,f,g])=>[v,n,f.replace(/ /g,' · '),g]),sc.name,v=>{sc.name=v;sc.from=Math.min(sc.from,(SCALES.find(x=>x[0]===v)[2].split(' ').length-1))}),
   'sc.root':()=>pickGrid('Grundton',ROOTS,sc.root,v=>sc.root=+v),'sc.dir':()=>pickList('Riktning',DIRS,sc.dir,v=>sc.dir=v),
@@ -576,7 +592,7 @@ $('#tabc').addEventListener('click',e=>{const sm=e.target.closest('[data-sm]'),h
 function settingsHtml(){const sw=(l,k)=>`<label class="li"><span>${l}</span><input type="checkbox" class="tog" data-st="${k}"${cfg[k]?' checked':''}></label>`,ch=(l,k,v)=>`<button class="li" data-v="${k}"><span>${l}</span><span style="color:var(--acc)">${esc(v)}</span></button>`;
  return`<div class="lh">Ljud</div><div class="list">${sw('Spela tonen när du svarar','sound')}<div class="li"><span>Volym</span><input type="range" min="0" max="1" step=".05" value="${cfg.vol}" data-st="vol" style="width:50%;accent-color:var(--acc)"></div><button class="li" data-v="#test"><span>Testa ljudet</span><span style="color:var(--acc)">Spela ett E</span></button></div>
  <div class="lh">Greppbrädan</div><div class="list">${ch('Utseende','style',cfg.style==='real'?'Realistisk':'Minimal')}${sw('Vänsterhänt','lefty')}${ch('Band i intervall-, ackord- och skalövningar','frets',cfg.frets)}${ch('Stämning','tun',TUN[cfg.tun].n)}</div>
- <div class="lh">Övningar</div><div class="list">${ch('Förtecken','acc',{rand:'Blandat',sharp:'# Kors',flat:'b Be'}[cfg.acc])}${ch('Notknapparna börjar på','keyStart',cfg.keyStart)}${ch('Hur länge svaret visas','delay',{1:'Kort',2:'Normal',3:'Lång'}[cfg.delay])}${ch('Mål för träffsäkerhet','goalAcc',cfg.goalAcc+' %')}${ch('Mål för snabbhet','goalSpd',sec(cfg.goalSpd*1000))}</div>
+ <div class="lh">Övningar</div><div class="list">${sw('Spara statistik','rec')}${ch('Förtecken','acc',{rand:'Blandat',sharp:'# Kors',flat:'b Be'}[cfg.acc])}${ch('Notknapparna börjar på','keyStart',cfg.keyStart)}${ch('Hur länge svaret visas','delay',{1:'Kort',2:'Normal',3:'Lång'}[cfg.delay])}${ch('Mål för träffsäkerhet','goalAcc',cfg.goalAcc+' %')}${ch('Mål för snabbhet','goalSpd',sec(cfg.goalSpd*1000))}</div>
  <div class="lh">Sparad data</div><div class="list"><div class="li"><span style="color:var(--mute);font-size:15px">${esc(cloudSt)} Gör gärna en säkerhetskopia då och då.</span></div><button class="li" data-v="#file"><span>Spara som fil</span><span style="color:var(--acc)">Filer, AirDrop …</span></button><label class="li" style="cursor:pointer"><span>Återställ från fil</span><span style="color:var(--acc)">Välj fil</span><input type="file" id="bkf" accept=".json,application/json,text/plain" hidden></label><button class="li" data-v="#copy"><span>Kopiera säkerhetskopia</span></button><div class="li" style="display:grid;gap:8px"><input class="inp" id="bk" placeholder="Klistra in en säkerhetskopia (även från Greppbrädetränaren)"><button class="pill pri" data-v="#restore">Återställ</button></div><button class="li" data-v="#reset"><span style="color:var(--bad)">Nollställ statistik</span></button></div><p class="prev" id="smsg"></p>`}
 const SETOPT={style:[['min','Minimal'],['real','Realistisk']],frets:[[12,'12 band'],[15,'15 band'],[24,'24 band']],tun:Object.entries(TUN).map(([k,v])=>[k,v.n]),acc:[['rand','Blandat'],['sharp','# Kors'],['flat','b Be']],keyStart:[['C','C'],['A','A']],delay:[[1,'Kort'],[2,'Normal'],[3,'Lång']],goalAcc:[[90,'90 %'],[95,'95 %'],[98,'98 %']],goalSpd:[[1,'1 s'],[1.5,'1,5 s'],[2,'2 s'],[3,'3 s']]};
 let resetArm=0;
@@ -596,10 +612,10 @@ $('#setBtn').onclick=openSettings;
 $('#helpBtn').onclick=()=>openSheet('Så fungerar funk',`<div style="color:#d1d1d6;font-size:16px;line-height:1.5">
 <p><b>Noter</b> – lär dig tonernas namn. <i>Namnge noten</i>: en position markeras och du väljer ton. <i>Hitta noten</i>: en ton visas och du trycker där den sitter.</p>
 <p><b>Intervall</b> – en grundton och ett intervall visas, till exempel A och b3. Hitta grundtonen (om du valt det) och sedan intervallet var som helst på halsen.</p>
-<p><b>Ackord</b> – gå igenom en ackordföljd i valfri tonart och hitta ackordtonerna, som arpeggio i ordning eller i valfri ordning.</p>
+<p><b>Ackord</b> – gå igenom en ackordföljd i valfri tonart, eller öva ett ackord i taget i olika tonarter, och hitta ackordtonerna som arpeggio i ordning eller i valfri ordning. Nästa ackord visas hela tiden så att du kan tänka ett steg före.</p>
 <p><b>Skalor</b> – spela skalan steg för steg från 1 till 1, eller från valfritt steg.</p>
 <p><b>Under passet</b> – appen går över i helskärm. Tryck för att börja, tryck på klockan för att pausa och <b>håll inne var som helst</b> för att avsluta. Fel tryck visar vad du faktiskt tryckte på.</p>
-<p><b>Statistik</b> – träffsäkerhet och snabbhet mot dina mål, en karta över halsen och dina svagaste positioner som du kan drilla direkt.</p></div>`,()=>{});
+<p><b>Statistik</b> – träffsäkerhet och snabbhet mot dina mål, en karta över halsen och dina svagaste positioner som du kan drilla direkt. Vill du öva i lugn och ro kan du stänga av <i>Spara statistik</i>; under passet visar statistiksymbolen uppe till vänster om den sparas (vit) eller inte (grå, överstruken), och du kan trycka på den för att ändra.</p></div>`,()=>{});
 render();
 if(imported)toast('Din statistik från Greppbrädetränaren är överförd');
 }
