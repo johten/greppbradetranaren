@@ -169,7 +169,7 @@ const parseProg=t=>String(t||'').trim().split(/[\s,|]+/).filter(Boolean).map(par
 const fnOf=l=>{const n=l.replace(/[b#]/g,'');return n==='2'||n==='4'?'sus':n==='9'||n==='11'||n==='13'?'ext':n};
 const IVALL=['b2','2','#2','b3','3','4','#4','b5','5','#5','b6','6','bb7','b7','7','b9','9','#9','11','#11','b13','13'];
 const IVPRE=[['Durtreklang','3 5'],['Molltreklang','b3 5'],['Guidetoner','b3 3 b7 7'],['Dur fyrklang','3 5 7'],['Dominant 7','3 5 b7'],['Moll 7','b3 5 b7'],['Durskalan','2 3 4 5 6 7'],['Mollpentatonik','b3 4 5 b7'],['Alla inom oktaven','b2 2 b3 3 4 b5 5 b6 6 b7 7'],['Utvidgningar','b9 9 #9 11 #11 b13 13']];
-const DURS=[['t0','Fritt'],['t60','1 min'],['t180','3 min'],['t300','5 min'],['t600','10 min'],['c30','30 svar'],['c50','50 svar'],['c100','100 svar']];
+const DURS=[['t0','Fritt'],['t60','1 min'],['t180','3 min'],['t300','5 min'],['t600','10 min'],['c20','20 svar'],['c30','30 svar'],['c50','50 svar'],['c100','100 svar']];
 const durName=v=>(DURS.find(x=>x[0]===v)||DURS[0])[1];
 function spell(rn,root,l){const L='CDEFGAB',LP=[0,2,4,5,7,9,11],ri=L.indexOf(rn[0]),n=+l.replace(/[b#]/g,''),li=(ri+n-1)%7,want=(root+semi(l)+120)%12;
  let d=((want-LP[li])%12+12)%12;if(d>6)d-=12;return L[li]+(d>0?'#'.repeat(d):'b'.repeat(-d))}
