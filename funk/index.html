@@ -270,10 +270,10 @@ let toastT;function toast(t){let e=$('.toast');if(!e){e=document.createElement('
 
 /* ---------- metronom ---------- */
 const MT={ctx:null,on:false,timer:0,next:0,step:0,q:[],raf:0,cur:null,noise:null};
-const SNDS=[['pip','Pip'],['klick','Klick'],['tra','Träblock'],['hat','Hi-hat'],['bell','Kobjällra']];
+const SNDS=[['pip','Pip'],['klick','Klick'],['tra','Träblock'],['kick','Bastrumma'],['snare','Virveltrumma'],['hat','Stängd hi-hat'],['ohat','Öppen hi-hat'],['bell','Kobjällra']];
 function mtCtx(){if(!MT.ctx){const C=window.AudioContext||window.webkitAudioContext;MT.ctx=new C();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
  if(MT.ctx.state!=='running')try{MT.ctx.resume()}catch(e){}return MT.ctx}
-function mtNoise(){if(MT.noise)return MT.noise;const c=MT.ctx,b=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return MT.noise=b}
+function mtNoise(){if(MT.noise)return MT.noise;const c=MT.ctx,b=c.createBuffer(1,c.sampleRate*.6,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return MT.noise=b}
 function mtSound(name,level,t){const c=MT.ctx,g=c.createGain(),v=(cfg.mt.vol==null?.8:cfg.mt.vol)*[0,.4,.75,1][level],pm=[1,.8,1,1.5][level];g.connect(c.destination);
  const env=(dur,peak)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak*v),t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dur)};
  const osc=(type,f,dur)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);o.start(t);o.stop(t+dur+.02);return o};
@@ -281,6 +281,9 @@ function mtSound(name,level,t){const c=MT.ctx,g=c.createGain(),v=(cfg.mt.vol==nu
  if(name==='klick'){noise(.03,2000*pm);env(.03,1)}
  else if(name==='tra'){const o=osc('sine',1150*pm,.07);o.frequency.exponentialRampToValueAtTime(750*pm,t+.06);osc('triangle',2500*pm,.02);env(.07,1)}
  else if(name==='hat'){noise(.06,5500*pm);env(.06,.8)}
+ else if(name==='kick'){const k=Math.sqrt(pm),o=osc('sine',150*k,.32);o.frequency.exponentialRampToValueAtTime(45*k,t+.12);env(.32,1)}
+ else if(name==='snare'){noise(.16,1200*Math.sqrt(pm));osc('triangle',190*Math.sqrt(pm),.08);env(.16,.85)}
+ else if(name==='ohat'){noise(.38,5000*pm);env(.38,.6)}
  else if(name==='bell'){osc('square',560*pm,.16);osc('square',845*pm,.16);env(.17,.35)}
  else{osc('sine',1000*pm,.06);env(.06,.9)}}
 function mtPreview(name,level){mtCtx();mtSound(name,level,MT.ctx.currentTime+.03)}
