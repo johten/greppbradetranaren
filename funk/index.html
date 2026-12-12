@@ -123,6 +123,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .mtbpm{display:flex;align-items:center;justify-content:center;gap:18px;text-align:center}.mtpm{width:64px;height:64px;font-size:34px;color:#fff;touch-action:manipulation}
 #mtb{width:170px;background:none;border:0;color:#fff;font-size:84px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;padding:0}#mtb::-webkit-inner-spin-button{display:none}
 .mtl{color:var(--mute);font-size:15px;margin-top:-6px}.mtgo{display:block;width:100%;margin:0 0 6px}.mtgo.stop{background:var(--bad)}
+.sqw{overflow-x:auto;margin:12px -4px 0;padding:0 4px}.sqg{display:grid;gap:3px;min-width:300px}
+.sql{font-size:12px;color:#d1d1d6;text-align:left;padding:0 2px;height:30px;white-space:nowrap;overflow:hidden}
+.sqc{height:30px;border-radius:5px;background:#2c2c2e;min-width:12px}.sqc.b0{background:#3a3a3c}.sqc.v1{background:var(--acc)}.sqc.v2{background:#fff}.sqc.ph{outline:2px solid #ff9f0a;outline-offset:-2px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top));background:#2c2c2e;padding:10px 18px;border-radius:20px;z-index:70;font-size:15px;box-shadow:0 6px 20px #0009}
 </style></head><body>
 <div id="app">
@@ -185,7 +188,7 @@ function spell(rn,root,l){const L='CDEFGAB',LP=[0,2,4,5,7,9,11],ri=L.indexOf(rn[
 const ivlOf=(root,labs,p)=>{const d=(p-root+12)%12;return labs.find(x=>(semi(x)+120)%12===d)||GENI[d]};
 /* ---------- tillstånd ---------- */
 const DEF=()=>({tab:'notes',sound:true,vol:.7,lefty:false,style:'min',acc:'rand',keyStart:'C',goalAcc:95,goalSpd:2,tun:'std',delay:2,frets:12,smart:true,rec:true,
- mt:{bpm:60,ts:'4/4',sub:1,sub68:true,snd:{acc:'pip',beat:'pip',sub:'klick'},vol:.8,every:'bar',countIn:true},
+ mt:{mode:'click',seq:null,pats:[],bpm:60,ts:'4/4',sub:1,sub68:true,snd:{acc:'pip',beat:'pip',sub:'klick'},vol:.8,every:'bar',countIn:true},
  n:{sync:false,ex:'name',dur:'t0',area:'all',notes:'all',findStr:'auto',findMode:'once',custom:[],own:[],ownG:{s:[1,2,3],lo:0,hi:4,mk:false,edited:false},pcs:[0,2,4,5,7,9,11],sk:null},
  iv:{sync:false,root:-1,sel:['3','5','7'],rootFirst:true,scope:'any',span:4,showRoots:false,dur:'t0'},
  ch:{sync:false,src:'prog',one:{types:['maj7'],root:0,chg:'root'},prog:'251',key:7,user:[],kind:'arp',tones:['1','3','5','7','6','sus','ext'],dir:'up',from:'1',roots:true,dur:'t0'},
@@ -274,7 +277,7 @@ const SNDS=[['pip','Pip'],['klick','Klick'],['tra','Träblock'],['kick','Bastrum
 function mtCtx(){if(!MT.ctx){const C=window.AudioContext||window.webkitAudioContext;MT.ctx=new C();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
  if(MT.ctx.state!=='running')try{MT.ctx.resume()}catch(e){}return MT.ctx}
 function mtNoise(){if(MT.noise)return MT.noise;const c=MT.ctx,b=c.createBuffer(1,c.sampleRate*.6,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return MT.noise=b}
-function mtSound(name,level,t){const c=MT.ctx,g=c.createGain(),v=(cfg.mt.vol==null?.8:cfg.mt.vol)*[0,.4,.75,1][level],pm=[1,.8,1,1.5][level];g.connect(c.destination);
+function mtSound(name,level,t,np){const c=MT.ctx,g=c.createGain(),v=(cfg.mt.vol==null?.8:cfg.mt.vol)*[0,.4,.75,1][level],pm=np?1:[1,.8,1,1.5][level];g.connect(c.destination);
  const env=(dur,peak)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak*v),t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dur)};
  const osc=(type,f,dur)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);o.start(t);o.stop(t+dur+.02);return o};
  const noise=(dur,hp)=>{const n=c.createBufferSource();n.buffer=mtNoise();const fl=c.createBiquadFilter();fl.type='highpass';fl.frequency.value=hp;n.connect(fl);fl.connect(g);n.start(t);n.stop(t+dur+.02)};
@@ -287,10 +290,15 @@ function mtSound(name,level,t){const c=MT.ctx,g=c.createGain(),v=(cfg.mt.vol==nu
  else if(name==='bell'){osc('square',560*pm,.16);osc('square',845*pm,.16);env(.17,.35)}
  else{osc('sine',1000*pm,.06);env(.06,.9)}}
 function mtPreview(name,level){mtCtx();mtSound(name,level,MT.ctx.currentTime+.03)}
-function mtPat(){const m=cfg.mt,s68=m.ts==='6/8',bpb=s68?2:+m.ts[0],sub=s68?(m.sub68?3:1):m.sub;return{bpb,sub,n:bpb*sub,bd:60/m.bpm}}
+const SEQPRE=[['Rock 4/4','4/4',2,{kick:'20002000',snare:'00200020',hat:'21111111'}],['Fyra på golvet','4/4',2,{kick:'20101010',ohat:'01010101',snare:'00100010'}],['Shuffle','4/4',3,{kick:'200000100000',snare:'000200000200',hat:'201201201201'}],['6/8','6/8',3,{kick:'200000',snare:'000100',hat:'211211'}],['Bara puls','4/4',1,{pip:'2111'}]];
+const seqBpb=q=>q.ts==='6/8'?2:+q.ts[0];
+function seqFix(q){const n=seqBpb(q)*q.sub;q.rows=q.rows||{};for(const[k]of SNDS){const r=q.rows[k]||[];q.rows[k]=Array.from({length:n},(_,i)=>+r[i]||0)}return q}
+function seqFrom(name,ts,sub,rows){const q={name,id:null,ts,sub,rows:{}};for(const k in rows)q.rows[k]=rows[k].split('').map(Number);return seqFix(q)}
+function curSeq(){const m=cfg.mt;if(!m.seq)m.seq=seqFrom(...SEQPRE[0]);return seqFix(m.seq)}
+function mtPat(){const m=cfg.mt;if(m.mode==='seq'){const q=curSeq(),bpb=seqBpb(q);return{bpb,sub:q.sub,n:bpb*q.sub,bd:60/m.bpm,seq:q}}const s68=m.ts==='6/8',bpb=s68?2:+m.ts[0],sub=s68?(m.sub68?3:1):m.sub;return{bpb,sub,n:bpb*sub,bd:60/m.bpm}}
 function mtStart(at){const c=mtCtx();mtStop(true);MT.on=true;MT.next=at||c.currentTime+.12;MT.step=0;MT.q=[];MT.timer=setInterval(mtSched,25);mtSched();cancelAnimationFrame(MT.raf);MT.raf=requestAnimationFrame(mtVis);wake(true);mtUI()}
 function mtSched(){const c=MT.ctx;while(MT.next<c.currentTime+.12){const P=mtPat(),st=MT.step%P.n,lvl=st===0?3:st%P.sub===0?2:1,sn=cfg.mt.snd;
- mtSound(lvl===3?sn.acc:lvl===2?sn.beat:sn.sub,lvl,MT.next);MT.q.push([MT.next,st,P]);MT.next+=P.bd/P.sub;MT.step=st+1}}
+ if(P.seq){for(const[k]of SNDS){const v=P.seq.rows[k][st];if(v)mtSound(k,v===2?3:2,MT.next,1)}}else mtSound(lvl===3?sn.acc:lvl===2?sn.beat:sn.sub,lvl,MT.next);MT.q.push([MT.next,st,P]);MT.next+=P.bd/P.sub;MT.step=st+1}}
 function mtVis(){const c=MT.ctx;let ch=false;while(MT.q.length&&MT.q[0][0]<=c.currentTime){const x=MT.q.shift();MT.cur=[x[1],x[2]];ch=true}
  if(ch)mtDots();syncTick();if(MT.on)MT.raf=requestAnimationFrame(mtVis)}
 function mtStop(quiet){clearInterval(MT.timer);MT.timer=0;cancelAnimationFrame(MT.raf);const was=MT.on;MT.on=false;MT.q=[];MT.cur=null;if(!quiet){wake(false);if(was)mtUI()}}
@@ -298,7 +306,7 @@ let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await
 let tapT=[];
 const EVERY=[['2b','2 slag'],['bar','1 takt'],['2bar','2 takter'],['4bar','4 takter']];
 const mtSum=()=>`${cfg.mt.bpm} bpm · ${cfg.mt.ts} · byte ${(EVERY.find(x=>x[0]===cfg.mt.every)||EVERY[1])[1]}`;
-function mtDots(){const e=$('#mtd');if(!e)return;const P=mtPat(),cur=MT.on&&MT.cur?MT.cur[0]:-1;let h='';
+function mtDots(){const g=$('#sqg');if(g){const cur=MT.on&&MT.cur?MT.cur[0]:-1;if(g._c!==cur){g.querySelectorAll('.ph').forEach(x=>x.classList.remove('ph'));if(cur>=0)g.querySelectorAll(`[data-i="${cur}"]`).forEach(x=>x.classList.add('ph'));g._c=cur}}const e=$('#mtd');if(!e)return;const P=mtPat(),cur=MT.on&&MT.cur?MT.cur[0]:-1;let h='';
  for(let b=0;b<P.bpb;b++){h+='<span class="mb">';for(let s=0;s<P.sub;s++){const i=b*P.sub+s;h+=`<i class="${s?'sm':''}${i===cur?' on':''}${i===0?' a':''}"></i>`}h+='</span>'}e.innerHTML=h}
 function mtUI(){const v=$('#mtv');if(v.hidden)return;const m=cfg.mt,s68=m.ts==='6/8',lab=x=>(SNDS.find(y=>y[0]===x)||SNDS[0])[1];
  const chip=(v2,l,on,attr)=>`<button class="chip${on?' on':''}" data-m="${attr}:${v2}">${l}</button>`;
@@ -306,12 +314,27 @@ function mtUI(){const v=$('#mtv');if(v.hidden)return;const m=cfg.mt,s68=m.ts==='
  <div class="mtbpm"><button class="rb mtpm" data-rep="-1" aria-label="Långsammare">−</button><div><input id="mtb" type="number" inputmode="numeric" min="20" max="300" value="${m.bpm}" aria-label="Tempo i slag per minut"><div class="mtl">BPM</div></div><button class="rb mtpm" data-rep="1" aria-label="Snabbare">+</button></div>
  <div class="pillbar" style="justify-content:center;margin:4px 0 16px"><button class="pill" data-m="tap">Tap tempo</button></div>
  <button class="start mtgo${MT.on?' stop':''}" data-m="go">${MT.on?'Stopp':'Start'}</button>
- <h2 class="sec">Takt</h2><div class="card" style="padding:14px 16px"><div class="chips">${['2/4','3/4','4/4','6/8'].map(t=>chip(t,t,m.ts===t,'ts')).join('')}</div>
+ <div class="chips" style="justify-content:center;margin:14px 0 0">${chip('click','Klick',m.mode!=='seq','mode')}${chip('seq','Sequencer',m.mode==='seq','mode')}</div>
+ ${m.mode==='seq'?seqHtml():`<h2 class="sec">Takt</h2><div class="card" style="padding:14px 16px"><div class="chips">${['2/4','3/4','4/4','6/8'].map(t=>chip(t,t,m.ts===t,'ts')).join('')}</div>
  <div class="lh">Underdelning</div><div class="chips">${s68?chip(0,'Punkterade fjärdedelar',!m.sub68,'s68')+chip(1,'Åttondelar',m.sub68,'s68'):[[1,'Bara slag'],[2,'Åttondelar'],[3,'Trioler'],[4,'Sextondelar']].map(([n,l])=>chip(n,l,m.sub===n,'sub')).join('')}</div></div>
- <h2 class="sec">Ljud</h2><div class="card">${row('Accent (första slaget)',lab(m.snd.acc),'snd:acc')}${row('Slag',lab(m.snd.beat),'snd:beat')}${row('Underdelning',lab(m.snd.sub),'snd:sub')}<div class="row"><span>Volym</span><input type="range" min="0" max="1" step=".05" value="${m.vol}" id="mtvol" style="width:50%;accent-color:var(--acc)"></div></div>
+ <h2 class="sec">Ljud</h2><div class="card">${row('Accent (första slaget)',lab(m.snd.acc),'snd:acc')}${row('Slag',lab(m.snd.beat),'snd:beat')}${row('Underdelning',lab(m.snd.sub),'snd:sub')}</div>`}
+ <div class="card" style="margin-top:12px"><div class="row"><span>Volym</span><input type="range" min="0" max="1" step=".05" value="${m.vol}" id="mtvol" style="width:50%;accent-color:var(--acc)"></div></div>
  <h2 class="sec">Spela i takt (övningar)</h2><div class="card" style="padding:14px 16px"><div class="lh" style="margin-top:0">Nästa uppgift kommer var</div><div class="chips">${EVERY.map(([v2,l])=>chip(v2,l,m.every===v2,'ev')).join('')}</div></div>
  <div class="card" style="margin-top:12px"><label class="row"><span>Inräkning en takt</span><input type="checkbox" class="tog" id="mtci"${m.countIn?' checked':''}></label></div>
  <p class="hint">Slå på <i>Spela i takt</i> på en övningsflik. Arpeggion och skalor spelas med en ton per slag, övriga uppgifter ska vara klara innan nästa byte. Nästa uppgift visas i förväg.</p>`;mtDots()}
+const SQL={pip:'Pip',klick:'Klick',tra:'Trä',kick:'Bas',snare:'Virvel',hat:'HH st',ohat:'HH öp',bell:'Kobj'};
+function seqHtml(){const q=curSeq(),bpb=seqBpb(q),n=bpb*q.sub,s68=q.ts==='6/8',chip=(v2,l,on,attr)=>`<button class="chip${on?' on':''}" data-m="${attr}:${v2}">${l}</button>`;
+ const subs=s68?[[3,'Åttondelar'],[6,'Sextondelar']]:[[1,'Fjärdedelar'],[2,'Åttondelar'],[3,'Trioler'],[4,'Sextondelar']];
+ return`<h2 class="sec">Sequencer</h2><div class="card">${row('Mönster',q.name+(q.id?'':q.edited?' (ändrat)':''),'sq:open')}</div>
+ <div class="card" style="padding:14px 16px;margin-top:12px"><div class="chips">${['2/4','3/4','4/4','6/8'].map(t=>chip(t,t,q.ts===t,'sqts')).join('')}</div><div class="lh">Steg per slag</div><div class="chips">${subs.map(([v,l])=>chip(v,l,q.sub===v,'sqsub')).join('')}</div></div>
+ <div class="sqw"><div class="sqg" id="sqg" style="grid-template-columns:54px repeat(${n},minmax(0,1fr))">${SNDS.map(([k])=>`<button class="sql" data-m="sqp:${k}">${SQL[k]}</button>`+q.rows[k].map((v,i)=>`<button class="sqc${v?' v'+v:''}${i%q.sub===0?' b0':''}" data-m="sqc:${k}.${i}" data-i="${i}" aria-label="${SQL[k]} steg ${i+1}"></button>`).join('')).join('')}</div></div>
+ <p class="hint">Tryck på en ruta: av → slag → accent → av. Tryck på ett ljudnamn för att lyssna.</p>
+ <div class="pillbar"><button class="pill" data-m="sq:save">Spara</button><button class="pill" data-m="sq:saveas">Spara som …</button><button class="pill" data-m="sq:clear">Rensa</button><button class="pill" data-m="sq:fromclick">Från klickläget</button></div>`}
+function seqResize(q,ts,sub){const ob=seqBpb(q),os=q.sub,old=q.rows;q.ts=ts;q.sub=sub;const nb=seqBpb(q),n=nb*sub,rows={};
+ for(const[k]of SNDS){rows[k]=Array(n).fill(0);(old[k]||[]).forEach((v,i)=>{if(!v)return;const pos=i/os,j=pos*sub;if(Number.isInteger(j)&&j<n)rows[k][j]=v})}q.rows=rows;q.edited=true}
+function seqOpen(){const m=cfg.mt,html=()=>listHtml([...SEQPRE.map((x,i)=>['p'+i,x[0],x[1]+' · förval','Förval']),...m.pats.map(x=>['u'+x.id,x.name,x.ts,'Dina mönster'])],'')+(m.pats.length?'<div class="lh">Ta bort egna mönster</div><div class="list">'+m.pats.map(x=>`<button class="li" data-v="d${x.id}"><span style="color:var(--bad)">Ta bort ”${esc(x.name)}”</span></button>`).join('')+'</div>':'');
+ openSheet('Mönster',html(),v=>{if(v[0]==='p'){m.seq=seqFrom(...SEQPRE[+v.slice(1)])}else if(v[0]==='u'){const x=m.pats.find(y=>y.id===v.slice(1));m.seq=seqFix(JSON.parse(JSON.stringify(x)))}else if(v[0]==='d'){m.pats=m.pats.filter(y=>y.id!==v.slice(1));save();$('#shBody').innerHTML=html();return}save();closeSheet();if(MT.on)mtStart();mtUI()})}
+function seqSaveAs(){openSheet('Spara mönster',`<input class="inp" id="sqn" placeholder="Namn, t.ex. Funk 16-delar" maxlength="40" value="${esc(curSeq().id?'':curSeq().name)}"><div class="pillbar"><button class="pill pri" data-v="#ok">Spara</button></div>`,v=>{const n=$('#sqn').value.trim();if(!n){toast('Skriv ett namn');return}const q=curSeq(),id=Date.now().toString(36),x=JSON.parse(JSON.stringify(q));x.id=id;x.name=n;delete x.edited;cfg.mt.pats.push(x);cfg.mt.seq=JSON.parse(JSON.stringify(x));save();closeSheet();mtUI();toast('Mönstret är sparat')})}
 function openMt(){$('#mtv').hidden=false;document.body.style.overflow='hidden';mtUI()}
 function closeMt(){$('#mtv').hidden=true;document.body.style.overflow='';render()}
 function setBpm(v){cfg.mt.bpm=Math.max(20,Math.min(300,Math.round(v)||60));const i=$('#mtb');if(i&&document.activeElement!==i)i.value=cfg.mt.bpm;save()}
@@ -733,9 +756,18 @@ $('#mtBtn').onclick=openMt;$('#mtClose').onclick=closeMt;
 function pickSnd(k){const lv={acc:3,beat:2,sub:1}[k],T={acc:'Ljud – accent',beat:'Ljud – slag',sub:'Ljud – underdelning'}[k];
  const html=()=>`<p class="hint">Tryck för att lyssna och välja.</p><div class="list">${SNDS.map(([v,l])=>`<button class="li" data-v="${v}"><span>${l}</span>${cfg.mt.snd[k]===v?'<span class="ck">✓</span>':''}</button>`).join('')}</div><div class="pillbar"><button class="pill pri" data-v="#ok">Klar</button></div>`;
  openSheet(T,html(),v=>{if(v==='#ok'){closeSheet();mtUI();return}cfg.mt.snd[k]=v;save();mtPreview(v,lv);$('#shBody').innerHTML=html()})}
-$('#mtv').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&a.dataset.act.startsWith('snd:')){pickSnd(a.dataset.act.slice(4));return}
+$('#mtv').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&a.dataset.act.startsWith('snd:')){pickSnd(a.dataset.act.slice(4));return}if(a&&a.dataset.act==='sq:open'){seqOpen();return}
  const b=e.target.closest('[data-m]');if(!b)return;const [k,v]=b.dataset.m.split(':'),m=cfg.mt;
  if(k==='go'){if(MT.on)mtStop();else{mtStart();}return}
+ if(k==='mode'){m.mode=v;save();if(MT.on)mtStart();mtUI();return}
+ if(k==='sqc'){const q=curSeq(),[r,i]=v.split('.');q.rows[r][+i]=(q.rows[r][+i]+1)%3;q.edited=true;save();b.className=`sqc${q.rows[r][+i]?' v'+q.rows[r][+i]:''}${+i%q.sub===0?' b0':''}${MT.on&&MT.cur&&MT.cur[0]===+i?' ph':''}`;if(q.rows[r][+i])mtPreview(r,q.rows[r][+i]===2?3:2);return}
+ if(k==='sqp'){mtPreview(v,2);return}
+ if(k==='sqts'||k==='sqsub'){const q=curSeq();let ts=q.ts,sub=q.sub;if(k==='sqts'){ts=v;if((ts==='6/8')!==(q.ts==='6/8'))sub=ts==='6/8'?3:2}else sub=+v;seqResize(q,ts,sub);save();if(MT.on)mtStart();mtUI();return}
+ if(k==='sq'){const q=curSeq();if(v==='open')seqOpen();else if(v==='saveas')seqSaveAs();else if(v==='clear'){for(const r in q.rows)q.rows[r].fill(0);q.edited=true;save();mtUI()}
+  else if(v==='save'){if(!q.id){seqSaveAs();return}const i=m.pats.findIndex(x=>x.id===q.id);const x=JSON.parse(JSON.stringify(q));delete x.edited;if(i>=0)m.pats[i]=x;else m.pats.push(x);q.edited=false;save();mtUI();toast('Mönstret är uppdaterat')}
+  else if(v==='fromclick'){const s68=m.ts==='6/8',bpb=s68?2:+m.ts[0],sub=s68?3:Math.max(1,m.sub),n=bpb*sub,rows={};for(const[k2]of SNDS)rows[k2]=Array(n).fill(0);
+   for(let i=0;i<n;i++){const isB=i%sub===0;if(i===0)rows[m.snd.acc][i]=2;else if(isB)rows[m.snd.beat][i]=Math.max(rows[m.snd.beat][i],1);else if(s68?m.sub68:m.sub>1)rows[m.snd.sub][i]=1}
+   m.seq={name:'Från klickläget',id:null,ts:m.ts,sub,rows,edited:true};save();if(MT.on)mtStart();mtUI()}return}
  if(k==='tap'){const t=now();tapT=tapT.filter(x=>t-x<2500);tapT.push(t);if(tapT.length>=2){const d=(tapT[tapT.length-1]-tapT[0])/(tapT.length-1);setBpm(60000/d);mtUI()}mtPreview(m.snd.beat,2);return}
  if(k==='ts'){m.ts=v}else if(k==='sub'){m.sub=+v}else if(k==='s68'){m.sub68=v==='1'}else if(k==='ev'){m.every=v}
  save();if(MT.on&&(k==='ts'||k==='sub'||k==='s68')){mtStart()}mtUI()});
@@ -751,6 +783,7 @@ $('#helpBtn').onclick=()=>openSheet('Så fungerar funk',`<div style="color:#d1d1
 <p><b>Ackord</b> – gå igenom en ackordföljd i valfri tonart, eller öva ett ackord i taget i olika tonarter, och hitta ackordtonerna som arpeggio i ordning eller i valfri ordning. Nästa ackord visas hela tiden så att du kan tänka ett steg före.</p>
 <p><b>Skalor</b> – spela skalan steg för steg från 1 till 1, eller från valfritt steg.</p>
 <p><b>Metronom</b> – öppna den med metronomknappen uppe till höger, både för att spela fritt med gitarren och för att ställa in tempo och takt. Slå på <i>Spela i takt</i> på en övningsflik så kommer nästa uppgift i takt med metronomen, efter en takts inräkning. Nästa uppgift visas i förväg. Arpeggion och skalor spelas med en ton per slag; övriga uppgifter ska vara klara innan bytet, annars blir det fel. Statistiken för pass i takt sparas för sig, som andel i tid per tempo.</p>
+<p><b>Sequencer</b> – välj Sequencer i metronomen för att programmera ett eget komp: en rad per ljud och en ruta per steg. Tryck på en ruta för slag, igen för accent och en tredje gång för att tysta den. Spara mönstret under eget namn och öppna det igen senare. Övningarna i takt följer mönstrets taktart.</p>
 <p><b>Under passet</b> – appen går över i helskärm. Tryck för att börja, tryck på klockan för att pausa och <b>håll inne var som helst</b> för att avsluta. Fel tryck visar vad du faktiskt tryckte på.</p>
 <p><b>Statistik</b> – träffsäkerhet och snabbhet mot dina mål, en karta över halsen och dina svagaste positioner som du kan drilla direkt. Vill du öva i lugn och ro kan du stänga av <i>Spara statistik</i>; under passet visar statistiksymbolen uppe till vänster om den sparas (vit) eller inte (grå, överstruken), och du kan trycka på den för att ändra.</p></div>`,()=>{});
 render();
