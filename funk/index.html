@@ -126,7 +126,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sqw{overflow-x:auto;margin:12px -4px 0;padding:0 4px}.sqg{display:grid;gap:3px;min-width:300px}
 .sql{font-size:12px;color:#d1d1d6;text-align:left;padding:0 2px;height:30px;white-space:nowrap;overflow:hidden}
 .sqc{height:30px;border-radius:5px;background:#2c2c2e;min-width:12px}.sqc.b0{background:#3a3a3c}.sqc.v1{background:var(--acc)}.sqc.v2{background:#fff}.sqc.ph{outline:2px solid #ff9f0a;outline-offset:-2px}
-.lgr{display:grid;grid-template-columns:34px 1fr 64px;align-items:center;gap:10px;margin:5px 0}.lgn{font-weight:600}.lgc{color:var(--mute);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.lgr{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:10px;margin:5px 0}.lgn{font-weight:600}.lgc{color:var(--mute);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 .lgb{position:relative;height:12px;border-radius:6px;background:#1c1c1e}.lgb i,.lgb b{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.lgb i{background:#2c4a6e}.lgb b{background:var(--acc)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top));background:#2c2c2e;padding:10px 18px;border-radius:20px;z-index:70;font-size:15px;box-shadow:0 6px 20px #0009}
 </style></head><body>
@@ -697,7 +697,7 @@ function logHtml(){const P=LOG.pass,sum=ms=>ms.reduce((a,m)=>{const e=P[m];if(e)
  <div class="card"><div class="gl" style="padding-bottom:10px"><h4>Totalt</h4><div class="gv" style="font-size:32px">${tot.n} pass</div><h4>${minTxt(tot.t)} · ${tot.a} svar</h4></div>
  <ul class="weak" style="padding-bottom:6px">${CATS.map(([n,ms])=>{const x=sum(ms);return`<li><span>${n}</span><span style="color:var(--mute)">${x.n} pass · ${minTxt(x.t)} · ${x.a} svar</span></li>`}).join('')}</ul></div>
  <h2 class="sec">Tonerna</h2><div class="card" style="padding:14px 16px"><p class="hint" style="margin:0 0 10px">Hur många gånger varje ton har varit svaret, och hur många av dem du fick rätt.</p>
- ${ord.map(p=>{const e=LOG.pc[p]||{n:0,ok:0};return`<div class="lgr"><span class="lgn">${esc(dn(p))}</span><span class="lgb"><i style="width:${100*e.n/mx}%"></i><b style="width:${100*e.ok/mx}%"></b></span><span class="lgc">${e.ok}/${e.n}</span></div>`}).join('')}
+ ${ord.map(p=>{const e=LOG.pc[p]||{n:0,ok:0};return`<div class="lgr"><span class="lgn">${esc(NAT.includes(p)?SHARP[p]:SHARP[p]+"/"+FLAT[p])}</span><span class="lgb"><i style="width:${100*e.n/mx}%"></i><b style="width:${100*e.ok/mx}%"></b></span><span class="lgc">${e.ok}/${e.n}</span></div>`}).join('')}
  <div class="leg" style="padding:8px 0 0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#0a84ff"></span>rätt <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#2c4a6e;margin-left:8px"></span>totalt</div></div>
  <h2 class="sec">Mest övat på halsen</h2><div class="card"><div class="gl" style="padding-bottom:4px"><div class="chips">${[[12,'12 band'],[24,'24 band']].map(([v,n])=>`<button class="chip${LHF===v?' on':''}" data-lhf="${v}">${n}</button>`).join('')}</div></div><div class="bw bd" id="lhb"></div><p class="hint" id="ldet" style="padding:0 16px 10px">Varje tryck räknas, rätt eller fel. I Namnge tonen räknas positionen du fick fråga om.${SM!=='all'?' Visar '+esc(MODES[SM])+'.':''}</p>
  <div class="pillbar" style="padding:0 16px 16px;justify-content:flex-start"><button class="pill" data-act="log:reset">Nollställ loggen</button></div></div>`}
