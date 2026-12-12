@@ -126,6 +126,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .sqw{overflow-x:auto;margin:12px -4px 0;padding:0 4px}.sqg{display:grid;gap:3px;min-width:300px}
 .sql{font-size:12px;color:#d1d1d6;text-align:left;padding:0 2px;height:30px;white-space:nowrap;overflow:hidden}
 .sqc{height:30px;border-radius:5px;background:#2c2c2e;min-width:12px}.sqc.b0{background:#3a3a3c}.sqc.v1{background:var(--acc)}.sqc.v2{background:#fff}.sqc.ph{outline:2px solid #ff9f0a;outline-offset:-2px}
+.lgr{display:grid;grid-template-columns:34px 1fr 64px;align-items:center;gap:10px;margin:5px 0}.lgn{font-weight:600}.lgc{color:var(--mute);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.lgb{position:relative;height:12px;border-radius:6px;background:#1c1c1e}.lgb i,.lgb b{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.lgb i{background:#2c4a6e}.lgb b{background:var(--acc)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top));background:#2c2c2e;padding:10px 18px;border-radius:20px;z-index:70;font-size:15px;box-shadow:0 6px 20px #0009}
 </style></head><body>
 <div id="app">
@@ -193,9 +195,10 @@ const DEF=()=>({tab:'notes',sound:true,vol:.7,lefty:false,style:'min',acc:'rand'
  iv:{sync:false,root:-1,sel:['3','5','7'],rootFirst:true,scope:'any',span:4,showRoots:false,dur:'t0'},
  ch:{sync:false,src:'prog',one:{types:['maj7'],root:0,chg:'root'},prog:'251',key:7,user:[],kind:'arp',tones:['1','3','5','7','6','sus','ext'],dir:'up',from:'1',roots:true,dur:'t0'},
  sc:{sync:false,name:'ionian',root:9,from:0,dir:'up',str:'all',roots:true,names:5,dur:'t0'}});
-const KEY='greppa-v1';let cfg,stats,LASTTS=0;
+const KEY='greppa-v1';let cfg,stats,LOG,LASTTS=0;
+const newLog=()=>({pass:{},pc:{},tap:{},tapm:{},since:Date.now()});
 function merge(d,s){for(const k in s){const v=s[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],v);else if(v!==undefined)d[k]=v}return d}
-function norm(d){d=d||{};cfg=merge(DEF(),d.cfg||{});stats=Object.assign({},d.stats||{});for(const k of['m','c','cm','p','days','dm','best','sync'])stats[k]=stats[k]||{};LASTTS=d.ts||0;if(!TUN[cfg.tun])cfg.tun='std';if(!cfg.iv.sel.length)cfg.iv.sel=['3'];if(!cfg.ch.extMig2){if(!cfg.ch.tones.includes('ext'))cfg.ch.tones.push('ext');cfg.ch.extMig2=1}}
+function norm(d){d=d||{};cfg=merge(DEF(),d.cfg||{});stats=Object.assign({},d.stats||{});for(const k of['m','c','cm','p','days','dm','best','sync'])stats[k]=stats[k]||{};LOG=Object.assign(newLog(),d.log||{});LASTTS=d.ts||0;if(!TUN[cfg.tun])cfg.tun='std';if(!cfg.iv.sel.length)cfg.iv.sel=['3'];if(!cfg.ch.extMig2){if(!cfg.ch.tones.includes('ext'))cfg.ch.tones.push('ext');cfg.ch.extMig2=1}}
 let imported=false;
 try{const raw=localStorage.getItem(KEY);if(raw)norm(JSON.parse(raw));else{const old=localStorage.getItem('gnt-v1');norm({});if(old){const o=JSON.parse(old);if(o&&o.stats){importOld(o);imported=true}}}}catch(e){norm({})}
 function importOld(o){const st=o.stats||{};for(const k of['m','c','cm','p','days','best'])if(st[k])stats[k]=st[k];const c=o.cfg||{};for(const k of['sound','vol','lefty','acc','keyStart','goalAcc','goalSpd','tun'])if(c[k]!==undefined)cfg[k]=c[k];if(Array.isArray(c.chUser))cfg.ch.user=c.chUser}
@@ -205,7 +208,7 @@ const keyName=sk=>KEYN[sk.root]+(sk.min?'-moll':'-dur');
 const MODES={name:'Namnge tonen',find:'Hitta tonen',ivl:'Intervall',chord:'Ackord',scale:'Skalor'};
 /* lagring lokalt + i Claude-kontot när appen körs i Claude */
 let CLOUD=null,cloudT=0,cloudBusy=false,cloudDirty=false,cloudSt='Sparas på den här enheten.';let lsT=0;
-const snap=()=>({cfg,stats,ts:LASTTS});
+const snap=()=>({cfg,stats,log:LOG,ts:LASTTS});
 const saveLocal=()=>{clearTimeout(lsT);lsT=0;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}};
 const save=()=>{LASTTS=Date.now();if(!lsT)lsT=setTimeout(saveLocal,600);cloudDirty=true;clearTimeout(cloudT);cloudT=setTimeout(pushCloud,2000)};
 addEventListener('pagehide',()=>{if(lsT)saveLocal()});
@@ -396,7 +399,8 @@ function draw(name,items,key,extra){const sig=items.map(key).sort().join(',');le
   b=W_.bags[name]={sig,arr};if(arr.length>1&&key(arr[arr.length-1])===W_.last){const j=arr.findIndex(x=>key(x)!==W_.last);[arr[arr.length-1],arr[j]]=[arr[j],arr[arr.length-1]]}}
  return b.arr.pop()}
 const dkey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function record(mode,ok,dt,pc,s,f){dt=Math.min(dt,15000);if(cfg.rec&&W_.sy){const Y=stats.sync[mode]||(stats.sync[mode]={}),e=Y[cfg.mt.bpm]||(Y[cfg.mt.bpm]={n:0,ok:0});e.n++;if(ok)e.ok++}
+function record(mode,ok,dt,pc,s,f){dt=Math.min(dt,15000);
+ {const e=LOG.pc[pc]||(LOG.pc[pc]={n:0,ok:0});e.n++;if(ok)e.ok++;if(s){const k=K(s,f);LOG.tap[k]=(LOG.tap[k]||0)+1;const tm=LOG.tapm[mode]||(LOG.tapm[mode]={});tm[k]=(tm[k]||0)+1}}if(cfg.rec&&W_.sy){const Y=stats.sync[mode]||(stats.sync[mode]={}),e=Y[cfg.mt.bpm]||(Y[cfg.mt.bpm]={n:0,ok:0});e.n++;if(ok)e.ok++}
  else if(cfg.rec){const M=stats.m[mode]||(stats.m[mode]={n:0,ok:0,t:0});M.n++;if(ok)M.ok++;M.t+=dt;
  if(s){const upd=c=>{c.n++;c.t+=dt;c.r=c.r==null?(ok?1:0):c.r*.7+(ok?.3:0);if(ok){c.ok++;c.e=c.e==null?dt:c.e*.7+dt*.3}};const kk=K(s,f);upd(stats.c[kk]||(stats.c[kk]={n:0,ok:0,t:0}));const cm=stats.cm[mode]||(stats.cm[mode]={});upd(cm[kk]||(cm[kk]={n:0,ok:0,t:0}))}
  const p=stats.p[pc]||(stats.p[pc]={n:0,ok:0});p.n++;if(ok)p.ok++;
@@ -524,7 +528,7 @@ function pauseW(){if(W_.paused||!W_.S.running)return;if(W_.sy)mtStop();W_.paused
 function resume(){if(W_.sy)syncStart(false);const t=now(),dp=t-(W_.pauseAt||t),S=W_.S;if(S.running){S.end+=dp;S.t0+=dp}W_.t0+=dp;W_.paused=false;W_.pauseAt=0;ov();renderWo()}
 function finish(){const S=W_.S,W=W_;if(S.done)return;if(W.sy)mtStop();S.running=false;S.done=true;W.lock=true;
  const k=W.mode+'-'+S.dur,b=stats.best[k],a=S.n?S.t/S.n:0;S.rec=S.cnt?S.n>0&&S.ok/S.n>=.8&&(!b||a<b.a):S.ok>0&&(!b||S.ok>b.ok);if(!cfg.rec)S.rec=false;if(S.rec)stats.best[k]={ok:S.ok,n:S.n,a};save();ov()}
-function exitWorkout(){const W=W_;if(!W.on)return;W.on=false;if(W.sy)mtStop();$('#wo').hidden=true;document.body.style.overflow='';saveLocal();const S=W.S;render();
+function exitWorkout(){const W=W_;if(!W.on)return;W.on=false;{const S=W.S;if(S&&S.started&&S.n){const e=LOG.pass[W.mode]||(LOG.pass[W.mode]={n:0,t:0,a:0});e.n++;e.a+=S.n;e.t+=Math.max(0,(S.tEnd||now())-S.t0);save()}}if(W.sy)mtStop();$('#wo').hidden=true;document.body.style.overflow='';saveLocal();const S=W.S;render();
  if(S.n)openSheet('Passet',`<div class="ovc" style="margin:auto;padding:10px 0 4px"><div class="res">${S.ok}/${S.n}</div>${cfg.rec?'':'<p class="muted">Statistiken sparades inte för det här passet.</p>'}<p>${pct(S.ok,S.n)} rätt · ${sec(S.t/S.n)} per svar · längsta svit ${S.best}</p>${S.rec?'<p style="color:var(--ok)">Nytt rekord!</p>':''}</div><div class="pillbar" style="justify-content:center"><button class="pill pri" data-v="again">Kör igen</button><button class="pill" data-v="close">Klar</button></div>`,v=>{closeSheet();if(v==='again')startWorkout()})}
 function ov(){const o=$('#wov'),S=W_.S,L=durName(S.dur);
  if(S.done){o.hidden=false;o.innerHTML=`<div class="ovc"><h2>${S.cnt?`${S.cnt} svar klara`:'Tiden är ute'}</h2><div class="res">${S.cnt?sec(S.t/Math.max(1,S.n)):S.ok+' rätt'}</div><p>${S.ok} rätt, ${S.n-S.ok} fel (${pct(S.ok,S.n)})${S.cnt?' · per svar':''}</p>${S.rec?'<p style="color:var(--ok)">Nytt rekord!</p>':''}<div class="pillbar"><button class="pill pri" data-ov="again">Kör igen</button><button class="pill" data-ov="exit">Avsluta</button></div></div>`;return}
@@ -685,6 +689,23 @@ function chart(pts,o){const Wd=Math.max(280,Math.min(640,innerWidth-40)),H=160,p
 function syncStatsHtml(){const rows=[];for(const m in stats.sync||{}){if(SM!=='all'&&m!==SM)continue;for(const bpm in stats.sync[m]){const e=stats.sync[m][bpm];if(e.n)rows.push([MODES[m]||m,+bpm,e])}}
  if(!rows.length)return'';rows.sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]);
  return`<h2 class="sec">I takt</h2><div class="card"><ul class="weak" style="padding-top:8px">${rows.map(([m,bpm,e])=>`<li><span>${esc(m)} · ${bpm} bpm</span><span style="color:${e.ok/e.n>=cfg.goalAcc/100?'var(--ok)':'var(--mute)'}">${pct(e.ok,e.n)} i tid · ${e.n} st</span></li>`).join('')}</ul></div>`}
+const CATS=[['Toner',['name','find']],['Intervall',['ivl']],['Ackord',['chord']],['Skalor',['scale']]];
+const minTxt=ms=>{const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+function logHtml(){const P=LOG.pass,sum=ms=>ms.reduce((a,m)=>{const e=P[m];if(e){a.n+=e.n;a.t+=e.t;a.a+=e.a}return a},{n:0,t:0,a:0}),tot=sum(Object.keys(MODES));
+ const st=cfg.keyStart==='A'?9:0,ord=[...Array(12).keys()].sort((a,b)=>(a-st+12)%12-(b-st+12)%12),mx=Math.max(1,...ord.map(p=>(LOG.pc[p]||{}).n||0));
+ return`<h2 class="sec">Träningslogg</h2><p class="hint" style="margin-top:-4px">Räknas alltid, även när statistiken är avstängd. Sedan ${new Date(LOG.since).toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'})}.</p>
+ <div class="card"><div class="gl" style="padding-bottom:10px"><h4>Totalt</h4><div class="gv" style="font-size:32px">${tot.n} pass</div><h4>${minTxt(tot.t)} · ${tot.a} svar</h4></div>
+ <ul class="weak" style="padding-bottom:6px">${CATS.map(([n,ms])=>{const x=sum(ms);return`<li><span>${n}</span><span style="color:var(--mute)">${x.n} pass · ${minTxt(x.t)} · ${x.a} svar</span></li>`}).join('')}</ul></div>
+ <h2 class="sec">Tonerna</h2><div class="card" style="padding:14px 16px"><p class="hint" style="margin:0 0 10px">Hur många gånger varje ton har varit svaret, och hur många av dem du fick rätt.</p>
+ ${ord.map(p=>{const e=LOG.pc[p]||{n:0,ok:0};return`<div class="lgr"><span class="lgn">${esc(dn(p))}</span><span class="lgb"><i style="width:${100*e.n/mx}%"></i><b style="width:${100*e.ok/mx}%"></b></span><span class="lgc">${e.ok}/${e.n}</span></div>`}).join('')}
+ <div class="leg" style="padding:8px 0 0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#0a84ff"></span>rätt <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#2c4a6e;margin-left:8px"></span>totalt</div></div>
+ <h2 class="sec">Mest övat på halsen</h2><div class="card"><div class="bw bd" id="lhb"></div><p class="hint" id="ldet" style="padding:0 16px 10px">Varje tryck räknas, rätt eller fel. I Namnge tonen räknas positionen du fick fråga om.${SM!=='all'?' Visar '+esc(MODES[SM])+'.':''}</p>
+ <div class="pillbar" style="padding:0 16px 16px;justify-content:flex-start"><button class="pill" data-act="log:reset">Nollställ loggen</button></div></div>`}
+let logArm=0;
+function drawLogHeat(){const host=$('#lhb');if(!host)return;const T=SM==='all'?LOG.tap:(LOG.tapm[SM]||{});const port=innerWidth<520,vals=Object.values(T),mx=Math.max(1,...vals);
+ board(host,{lo:0,hi:12,labels:1,vert:port,box:port?{w:Math.min(innerWidth-60,330),h:Math.min(innerWidth-60,330)*2.1}:null,cell:(s,f)=>{const n=T[K(s,f)];if(!n)return null;const r=Math.sqrt(n/mx);return{c:'d-heat',fill:`hsl(211 100% ${Math.round(18+r*42)}%)`,t:n>999?Math.round(n/1000)+'k':n,fs:String(n).length>2?.6:.75}},
+  onCell:(s,f)=>{$('#ldet').textContent=`Sträng ${s}, ${f?'band '+f:'lös'} (${dn(pcOf(s,f))}): ${T[K(s,f)]||0} tryck`}});
+ const over=Object.keys(T).filter(k=>P(k)[1]>12).reduce((a,k)=>a+T[k],0);if(over)$('#ldet').textContent+=` ${over} tryck ovanför band 12 sparas också.`}
 function tabStats(){const src=SM==='all'?null:SM,days=src?(stats.dm[src]||{}):stats.days;let w={n:0,ok:0,t:0},T={n:0,ok:0,t:0};
  for(let i=0;i<7;i++){const d=days[dkey(Date.now()-i*864e5)];if(d){w.n+=d.n;w.ok+=d.ok;w.t+=d.t}}
  for(const m in MODES){if(src&&m!==src)continue;const x=stats.m[m];if(x){T.n+=x.n;T.ok+=x.ok;T.t+=x.t}}
@@ -698,7 +719,7 @@ function tabStats(){const src=SM==='all'?null:SM,days=src?(stats.dm[src]||{}):st
  ${syncStatsHtml()}<h2 class="sec">Karta per position</h2><div class="card"><div class="gl" style="padding-bottom:6px"><div class="chips">${[['spd','Snabbhet'],['acc','Träffsäkerhet']].map(([v,n])=>`<button class="chip${HM===v?' on':''}" data-hm="${v}">${n}</button>`).join('')}</div></div>
  <div class="leg">${HM==='spd'?`<span>Snabbare</span><i></i><span>Långsammare · grönt = under ${sec(gs*1000)}</span>`:`<span>Grönt = minst ${ga} % rätt, orange och rött under målet</span>`}</div><div class="bw bd" id="hb"></div><p class="hint" id="hdet" style="padding:0 16px 10px">${Object.keys(cells).length?'Tryck på en position för detaljer.':'Inga svar i det här läget ännu.'}</p></div>
  <h2 class="sec">Svagaste positioner</h2><div class="card"><ul class="weak" style="padding-top:8px">${ws.length?ws.map(([k,c])=>{const[s,f]=P(k);return`<li><span>Sträng ${s} · ${f?'band '+f:'lös'} (${esc(dn(pcOf(s,f)))})</span><span style="color:var(--mute)">${pct(c.ok,c.n)} · ${c.ok?sec(spd(c)):'–'}</span></li>`}).join(''):'<li style="color:var(--mute)">Inga ännu – minst tre svar per position behövs.</li>'}</ul>${ws.length?`<div class="pillbar" style="padding:6px 16px 16px;justify-content:flex-start"><button class="pill pri" data-act="weak:find">Hitta dessa</button><button class="pill" data-act="weak:name">Namnge dessa</button></div>`:''}</div>
- <h2 class="sec">Utveckling per dag</h2><div class="card"><div class="gl" style="padding-bottom:4px"><div class="chips">${[['spd','Snabbhet'],['acc','Träffsäkerhet']].map(([v,n])=>`<button class="chip${DM===v?' on':''}" data-dm="${v}">${n}</button>`).join('')}</div></div><div style="padding:6px 8px 12px">${DM==='spd'?chart(dpts,{goal:gs,fmt:v=>v.toFixed(1).replace('.',',')+' s',empty:'Fylls på när du har övat minst två dagar.'}):chart(dpts,{goal:ga,fmt:v=>Math.round(v)+' %',empty:'Fylls på när du har övat minst två dagar.'})}</div></div>`}
+ ${logHtml()}<h2 class="sec">Utveckling per dag</h2><div class="card"><div class="gl" style="padding-bottom:4px"><div class="chips">${[['spd','Snabbhet'],['acc','Träffsäkerhet']].map(([v,n])=>`<button class="chip${DM===v?' on':''}" data-dm="${v}">${n}</button>`).join('')}</div></div><div style="padding:6px 8px 12px">${DM==='spd'?chart(dpts,{goal:gs,fmt:v=>v.toFixed(1).replace('.',',')+' s',empty:'Fylls på när du har övat minst två dagar.'}):chart(dpts,{goal:ga,fmt:v=>Math.round(v)+' %',empty:'Fylls på när du har övat minst två dagar.'})}</div></div>`}
 function drawHeat(){const host=$('#hb');if(!host)return;const cells=SM==='all'?stats.c:(stats.cm[SM]||{});const port=innerWidth<520;
  board(host,{lo:0,hi:12,labels:1,vert:port,box:port?{w:Math.min(innerWidth-60,330),h:Math.min(innerWidth-60,330)*2.1}:null,cell:(s,f)=>{const c=cells[K(s,f)];if(!c||!c.n)return null;
   if(HM==='spd'){if(!c.ok)return{c:'d-heat',fill:'#48484a',t:'–'};const v=spd(c);return{c:'d-heat',fill:`hsl(${spdHue(v)} 62% 42%)`,t:(v/1000).toFixed(1).replace('.',','),fs:.7}}
@@ -708,7 +729,7 @@ function drawHeat(){const host=$('#hb');if(!host)return;const cells=SM==='all'?s
 function render(){if(W_.on)return;const t=cfg.tab;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
  $('#tabc').innerHTML=t==='notes'?tabNotes():t==='ivl'?tabIvl():t==='chord'?tabChord():t==='scale'?tabScale():tabStats();
  $('.startbar').hidden=t==='stats';$('#startBtn').textContent={notes:'Starta tonövning',ivl:'Starta intervallövning',chord:'Starta ackordövning',scale:'Starta skalövning'}[t]||'';
- if(t==='stats')drawHeat()}
+ if(t==='stats'){drawHeat();drawLogHeat()}}
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;cfg.tab=b.dataset.tab;save();render();scrollTo(0,0)});
 $('#startBtn').onclick=()=>{warm();startWorkout()};
 $('#tabc').addEventListener('change',e=>{const p=e.target.dataset.tog;if(!p)return;const ks=p.split('.'),o=ks.slice(0,-1).reduce((a,k)=>a[k],cfg);o[ks[ks.length-1]]=e.target.checked;save();if(/sync$/.test(p))render()});
@@ -716,6 +737,7 @@ $('#tabc').addEventListener('click',e=>{const sm=e.target.closest('[data-sm]'),h
  if(sm){SM=sm.dataset.sm;render();return}if(hm){HM=hm.dataset.hm;render();return}if(dm){DM=dm.dataset.dm;render();return}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  const n=cfg.n,iv=cfg.iv,ch=cfg.ch,sc=cfg.sc;
+ if(a==='log:reset'){if(now()-logArm<4000){LOG=newLog();save();render();toast('Loggen är nollställd')}else{logArm=now();toast('Tryck igen för att nollställa loggen')}return}
  if(a.startsWith('weak:')){n.custom=[...weakKeys];n.area='weak';n.ex=a.slice(5);cfg.tab='notes';save();render();warm();startWorkout();return}
  const durPick=g=>pickList('Längd',DURS.map(([v,l])=>[v,l]),g.dur,v=>g.dur=v);
  ({'n.ex':()=>pickList('Övning',[['name','Namnge tonen','En position markeras – välj tonen'],['find','Hitta tonen','En ton visas – tryck där den sitter']],n.ex,v=>n.ex=v),
