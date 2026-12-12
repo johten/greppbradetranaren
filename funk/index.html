@@ -177,7 +177,7 @@ const ivlOf=(root,labs,p)=>{const d=(p-root+12)%12;return labs.find(x=>(semi(x)+
 /* ---------- tillstånd ---------- */
 const DEF=()=>({tab:'notes',sound:true,vol:.7,lefty:false,style:'min',acc:'rand',keyStart:'C',goalAcc:95,goalSpd:2,tun:'std',delay:2,frets:12,smart:true,rec:true,
  n:{ex:'name',dur:'t0',area:'all',notes:'all',findStr:'auto',findMode:'once',custom:[],own:[],ownG:{s:[1,2,3],lo:0,hi:4,mk:false,edited:false},pcs:[0,2,4,5,7,9,11],sk:null},
- iv:{root:-1,sel:['3','5','7'],rootFirst:true,scope:'any',showRoots:false,dur:'t0'},
+ iv:{root:-1,sel:['3','5','7'],rootFirst:true,scope:'any',span:4,showRoots:false,dur:'t0'},
  ch:{src:'prog',one:{types:['maj7'],root:0,chg:'root'},prog:'251',key:7,user:[],kind:'arp',tones:['1','3','5','7','6','sus','ext'],dir:'up',from:'1',roots:true,dur:'t0'},
  sc:{name:'ionian',root:9,from:0,dir:'up',str:'all',roots:true,names:5,dur:'t0'}});
 const KEY='greppa-v1';let cfg,stats,LASTTS=0;
@@ -337,9 +337,9 @@ function genOne(prev){const c=cfg.ch.one,T=c.types.length?c.types:['maj7'],rnd=a
  if(c.chg==='root'||c.chg==='both'){let r;do r=rr();while(r===prev.root);root=r}
  if((c.chg==='type'||c.chg==='both')&&T.length>1){let t;do t=rnd(T);while(t===prev.q);q=t}return{root,q}}
 /* intervall inom en oktav: ankare = grundtonens position; mål = intervallets alla platser inom ±12 halvtoner */
-function ivAnchor(q,pos){const hi=cfg.frets;if(!pos){const c=[];for(let s=1;s<=6;s++)for(let f=0;f<=Math.min(hi,12);f++)if(pcOf(s,f)===q.root)c.push([s,f]);pos=c[Math.floor(Math.random()*c.length)]}
+function ivAnchor(q,pos){const hi=cfg.frets;if(!pos){const c=[];for(let s=1;s<=6;s++)for(let f=0;f<=Math.min(hi,12);f++)if(pcOf(s,f)===q.root)c.push([s,f]);for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}for(const x of c){ivAnchor(q,x);if(q.tg.length)return}return}
  q.anchor=K(pos[0],pos[1]);const lab=q.seq[q.seq.length-1],pc=(q.root+semi(lab)+120)%12,rm=midi(pos[0],pos[1]),tg=[];
- for(let s=1;s<=6;s++)for(let f=0;f<=hi;f++){const m=midi(s,f);if(m%12===pc&&m!==rm&&Math.abs(m-rm)<=12)tg.push(K(s,f))}q.tg=tg}
+ const sp=cfg.iv.span||99;for(let s=1;s<=6;s++)for(let f=0;f<=hi;f++){const m=midi(s,f);if(m%12===pc&&m!==rm&&Math.abs(m-rm)<=12&&Math.abs(f-pos[1])<=sp)tg.push(K(s,f))}q.tg=tg;q.af=pos[1];q.rm=rm}
 function newQ(){const W=W_;W.flash=null;W.lock=false;W.q=null;W.kp=Array.from({length:12},pref);const m=W.mode;
  if((m==='name'||m==='find')&&cfg.n.notes==='pick'&&cfg.n.sk){KSP=keySp(cfg.n.sk);for(const pc in KSP)W.kp[pc]='k'}
  if(m==='name'||m==='find'){const ac=areaCells(),cells=ac.filter(([s,f])=>noteOk(pcOf(s,f)));if(!cells.length){W.q={type:'empty'};return renderWo()}
@@ -379,13 +379,13 @@ function tap(s,f){const W=W_,q=W.q;if(!q||!W.on)return;
   else{record('find',false,dt,q.pc,s,f);fb(`Där sitter ${nm(p,q.pref)}`,false);flashWrong(k,nm(p,q.pref),q)}return}
  W.t0=now();pluck(midi(s,f));const want=l=>(q.root+semi(l)+120)%12,labs=q.type==='scale'?q.labs:q.labs;
  if(q.type==='ivl'&&q.oct&&q.tg&&q.i===q.seq.length-1){const lab=q.seq[q.i];
-  if(p===want(lab)){if(q.found.has(k))return;if(!q.tg.includes(k)){fb('Utanför oktaven – leta närmare grundtonen');return}
+  if(p===want(lab)){if(q.found.has(k))return;if(!q.tg.includes(k)){fb(Math.abs(midi(s,f)-q.rm)>12?'Utanför oktaven – leta närmare grundtonen':`För långt bort – högst ${cfg.iv.span} band från grundtonen`);return}
    record('ivl',true,dt,p,s,f);q.found.set(k,lab);const left=q.tg.filter(x=>!q.found.has(x)).length;if(!left){q.i++;stepsDone(q,'Alla hittade!')}else{fb('Rätt!',true);renderWo()}return}
   if(k===q.anchor)return;record('ivl',false,dt,want(lab),s,f);const il=ivlOf(q.root,labs,p);fb(`Där sitter ${il}`,false);flashWrong(k,il,q);return}
  let hit=null;if(q.type==='chord'&&q.kind==='chord'){for(const l of q.need)if(p===want(l)){hit=l;break}if(!hit&&q.sel.some(l=>want(l)===p)){fb('Den har du redan hittat');return}}else if(p===want(q.seq[q.i]))hit=q.seq[q.i];
  if(q.type==='scale'&&q.str&&s!==q.str){fb(`Öva på sträng ${q.str}`);return}
  if(hit){record(q.type,true,dt,p,s,f);q.found.set(k,hit);if(q.type==='chord'&&q.kind==='chord')q.need.delete(hit);else q.i++;
-  if(q.type==='ivl'&&q.oct&&hit==='1'&&!q.tg){ivAnchor(q,[s,f]);fb('');renderWo();return}
+  if(q.type==='ivl'&&q.oct&&hit==='1'&&!q.tg){ivAnchor(q,[s,f]);if(!q.tg.length){q.i++;stepsDone(q,'Inget sådant intervall inom räckhåll här');return}fb('');renderWo();return}
   const done=q.type==='chord'&&q.kind==='chord'?!q.need.size:q.i>=q.seq.length;if(done)stepsDone(q,q.type==='chord'?`${q.name} klart!`:q.type==='scale'?'Skalan klar!':'Rätt!');else{fb('');renderWo()}}
  else{const w=q.type==='chord'&&q.kind==='chord'?want([...q.need][0]):want(q.seq[q.i]);record(q.type,false,dt,w,s,f);const il=ivlOf(q.root,labs,p);fb(`Där sitter ${il}`,false);flashWrong(k,il,q)}}
 function answer(pc){const W=W_,q=W.q;if(!q||q.type!=='name'||W.lock||!canPlay()||W.ignore)return;const ok=pc===q.pc,dt=now()-W.t0;record('name',ok,dt,q.pc,q.s,q.f);q.done=true;q.ok=ok;q.got=pc;pluck(midi(q.s,q.f));
@@ -556,7 +556,7 @@ function tabNotes(){const n=cfg.n;return`<h2 class="sec">Toner</h2><div class="c
  <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Längd',durName(n.dur),'n.dur')}${row('Toner',n.notes==='pick'?pickLabel():{all:'Alla',nat:'Bara stamtoner',acc:'Bara förtecken'}[n.notes],'n.notes')}${n.ex==='find'?row('Hitta tonen',n.findMode==='once'?'En gång':'På alla platser','n.findMode'):''}${n.ex==='find'?row('Ange sträng',{auto:'När det behövs',on:'Alltid',off:'Aldrig'}[n.findStr],'n.findStr'):''}${tog('Smart repetition','smart')}${tog('Spara statistik','rec')}</div>
  <p class="hint">Smart repetition ger positioner du nyligen missat eller är långsam på lite oftare.</p>`}
 function tabIvl(){const c=cfg.iv,pn=ivPreName(c.sel);return`<h2 class="sec">Intervall</h2><div class="card">${big('Intervall',pn||('1 '+c.sel.join(' ')),'iv.sel',true,pn?'1 · '+c.sel.join(' · '):'')}${big('Grundton',c.root<0?'Slumpad':KEYN[c.root],'iv.root',false)}</div>
- <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Längd',durName(c.dur),'iv.dur')}${row('Hitta intervallet',c.scope==='oct'?'Alla inom en oktav':'Var som helst','iv.scope')}${tog('Hitta grundtonen först','iv.rootFirst')}${tog('Visa grundtonerna','iv.showRoots')}${tog('Spara statistik','rec')}</div>`}
+ <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Längd',durName(c.dur),'iv.dur')}${row('Hitta intervallet',c.scope==='oct'?'Alla inom en oktav':'Var som helst','iv.scope')}${c.scope==='oct'?row('Högst antal band från grundtonen',c.span?c.span+' band':'Obegränsat','iv.span'):''}${tog('Hitta grundtonen först','iv.rootFirst')}${tog('Visa grundtonerna','iv.showRoots')}${tog('Spara statistik','rec')}</div>`}
 const CHG={root:'Byt grundton',type:'Byt ackordtyp',both:'Byt båda',none:'Samma ackord'};
 function tabChord(){const c=cfg.ch,one=c.src==='one';return`<h2 class="sec">Ackord</h2><div class="card">${big('Läge',one?'Ett ackord':'Ackordföljd','ch.src',true,one?'ett ackord i taget, i olika tonarter':'en följd i en vald tonart')}${one?big('Ackordtyp',c.one.types.map(oneLab).join(', '),'ch.types',false,c.one.types.length===1?CH[c.one.types[0]].replace(/ /g,' · '):'')+big('Grundton',c.one.root<0?'Slumpad':KEYN[c.one.root],'ch.oroot',false):big('Följd',progName(),'ch.prog',false,progTxt())+big('Tonart',c.key<0?'Slumpad':KEYN[c.key]+'-dur','ch.key',false)}</div>
  <h2 class="sec">Inställningar för passet</h2><div class="card">${row('Övning',c.kind==='arp'?'Arpeggio – i ordning':'Ackord – valfri ordning','ch.kind')}${row('Toner att hitta',c.tones.map(t=>t==='sus'?'2/4':t==='ext'?'9/11/13':t).join(' '),'ch.tones')}${c.kind==='arp'?row('Riktning',DIRS.find(x=>x[0]===c.dir)[1],'ch.dir')+row('Börja på',c.from,'ch.from'):''}${one?row('Vid varje nytt ackord',CHG[c.one.chg],'ch.chg'):''}${row('Längd',durName(c.dur),'ch.dur')}${tog('Visa ackordens grundtoner','ch.roots')}${tog('Spara statistik','rec')}</div>`}
@@ -611,7 +611,7 @@ $('#tabc').addEventListener('click',e=>{const sm=e.target.closest('[data-sm]'),h
   'n.area':()=>pickList('Område',AREAS(),n.area,v=>{if(v==='own')setTimeout(openOwn,0);else n.area=v}),'n.own':()=>openOwn(),
   'n.findMode':()=>pickList('Hitta tonen',[['once','En gång','ett rätt tryck räcker – sedan visas alla platser kort'],['all','På alla platser','hitta tonen överallt i området innan nästa']],n.findMode,v=>n.findMode=v),'n.dur':()=>durPick(n),'n.notes':()=>pickList('Toner',[['all','Alla toner'],['nat','Bara stamtoner'],['acc','Bara förtecken'],['pick','Välj toner …',n.notes==='pick'?pickLabel():'']],n.notes,v=>{if(v==='pick')setTimeout(pickPcs,0);else n.notes=v}),
   'n.findStr':()=>pickList('Ange sträng',[['auto','När det behövs','när bara en del av tonens platser ingår i området (vid ”En gång” bara för svaga positioner)'],['on','Alltid'],['off','Aldrig']],n.findStr,v=>n.findStr=v),
-  'iv.sel':pickIvl,'iv.scope':()=>pickList('Hitta intervallet',[['any','Var som helst','ett rätt tryck räcker'],['oct','Alla inom en oktav','alla platser inom en oktav upp eller ner från grundtonen – drillar tvåtonsgreppen']],iv.scope,v=>iv.scope=v),'iv.root':()=>pickGrid('Grundton',ROOTS,iv.root,v=>iv.root=+v),'iv.dur':()=>durPick(iv),
+  'iv.span':()=>pickList('Högst antal band från grundtonen',[[3,'3 band'],[4,'4 band','spelbart utan att flytta handen'],[5,'5 band'],[0,'Obegränsat','hela oktaven upp och ner']],iv.span,v=>iv.span=+v),'iv.sel':pickIvl,'iv.scope':()=>pickList('Hitta intervallet',[['any','Var som helst','ett rätt tryck räcker'],['oct','Alla inom en oktav','alla platser inom en oktav upp eller ner från grundtonen – drillar tvåtonsgreppen']],iv.scope,v=>iv.scope=v),'iv.root':()=>pickGrid('Grundton',ROOTS,iv.root,v=>iv.root=+v),'iv.dur':()=>durPick(iv),
   'ch.prog':pickProg,'ch.src':()=>pickList('Läge',[['prog','Ackordföljd','gå igenom en följd i en vald tonart'],['one','Ett ackord','ett ackord i taget – nästa visas i förväg']],ch.src,v=>ch.src=v),
   'ch.types':pickTypes,'ch.oroot':()=>pickGrid('Grundton',ROOTS,ch.one.root,v=>ch.one.root=+v),'ch.chg':()=>pickList('Vid varje nytt ackord',Object.entries(CHG),ch.one.chg,v=>ch.one.chg=v),'ch.key':()=>pickGrid('Tonart',ROOTS,ch.key,v=>ch.key=+v),'ch.kind':()=>pickList('Övning',[['arp','Arpeggio','tonerna i ordning, från 1 till 1'],['chord','Ackord','alla valda toner i valfri ordning']],ch.kind,v=>ch.kind=v),
   'ch.tones':pickTones,'ch.dir':()=>pickList('Riktning',DIRS,ch.dir,v=>ch.dir=v),'ch.from':()=>pickGrid('Börja på',[['1','1'],['3','3'],['5','5'],['7','7']],ch.from,v=>ch.from=v),'ch.dur':()=>durPick(ch),
