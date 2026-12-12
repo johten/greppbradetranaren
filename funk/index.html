@@ -699,13 +699,13 @@ function logHtml(){const P=LOG.pass,sum=ms=>ms.reduce((a,m)=>{const e=P[m];if(e)
  <h2 class="sec">Tonerna</h2><div class="card" style="padding:14px 16px"><p class="hint" style="margin:0 0 10px">Hur många gånger varje ton har varit svaret, och hur många av dem du fick rätt.</p>
  ${ord.map(p=>{const e=LOG.pc[p]||{n:0,ok:0};return`<div class="lgr"><span class="lgn">${esc(dn(p))}</span><span class="lgb"><i style="width:${100*e.n/mx}%"></i><b style="width:${100*e.ok/mx}%"></b></span><span class="lgc">${e.ok}/${e.n}</span></div>`}).join('')}
  <div class="leg" style="padding:8px 0 0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#0a84ff"></span>rätt <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#2c4a6e;margin-left:8px"></span>totalt</div></div>
- <h2 class="sec">Mest övat på halsen</h2><div class="card"><div class="bw bd" id="lhb"></div><p class="hint" id="ldet" style="padding:0 16px 10px">Varje tryck räknas, rätt eller fel. I Namnge tonen räknas positionen du fick fråga om.${SM!=='all'?' Visar '+esc(MODES[SM])+'.':''}</p>
+ <h2 class="sec">Mest övat på halsen</h2><div class="card"><div class="gl" style="padding-bottom:4px"><div class="chips">${[[12,'12 band'],[24,'24 band']].map(([v,n])=>`<button class="chip${LHF===v?' on':''}" data-lhf="${v}">${n}</button>`).join('')}</div></div><div class="bw bd" id="lhb"></div><p class="hint" id="ldet" style="padding:0 16px 10px">Varje tryck räknas, rätt eller fel. I Namnge tonen räknas positionen du fick fråga om.${SM!=='all'?' Visar '+esc(MODES[SM])+'.':''}</p>
  <div class="pillbar" style="padding:0 16px 16px;justify-content:flex-start"><button class="pill" data-act="log:reset">Nollställ loggen</button></div></div>`}
-let logArm=0;
+let logArm=0,LHF=12;
 function drawLogHeat(){const host=$('#lhb');if(!host)return;const T=SM==='all'?LOG.tap:(LOG.tapm[SM]||{});const port=innerWidth<520,vals=Object.values(T),mx=Math.max(1,...vals);
- board(host,{lo:0,hi:12,labels:1,vert:port,box:port?{w:Math.min(innerWidth-60,330),h:Math.min(innerWidth-60,330)*2.1}:null,cell:(s,f)=>{const n=T[K(s,f)];if(!n)return null;const r=Math.sqrt(n/mx);return{c:'d-heat',fill:`hsl(211 100% ${Math.round(18+r*42)}%)`,t:n>999?Math.round(n/1000)+'k':n,fs:String(n).length>2?.6:.75}},
+ const bw=Math.min(innerWidth-60,330);board(host,{lo:0,hi:LHF,labels:1,vert:port,box:port?{w:bw,h:bw*(LHF>12?3.9:2.1)}:null,cell:(s,f)=>{const n=T[K(s,f)];if(!n)return null;const r=Math.sqrt(n/mx);return{c:'d-heat',fill:`hsl(211 100% ${Math.round(18+r*42)}%)`,t:n>999?Math.round(n/1000)+'k':n,fs:String(n).length>2?.6:.75}},
   onCell:(s,f)=>{$('#ldet').textContent=`Sträng ${s}, ${f?'band '+f:'lös'} (${dn(pcOf(s,f))}): ${T[K(s,f)]||0} tryck`}});
- const over=Object.keys(T).filter(k=>P(k)[1]>12).reduce((a,k)=>a+T[k],0);if(over)$('#ldet').textContent+=` ${over} tryck ovanför band 12 sparas också.`}
+ const over=Object.keys(T).filter(k=>P(k)[1]>LHF).reduce((a,k)=>a+T[k],0);if(over)$('#ldet').textContent+=` ${over} tryck ovanför band 12 sparas också.`}
 function tabStats(){const src=SM==='all'?null:SM,days=src?(stats.dm[src]||{}):stats.days;let w={n:0,ok:0,t:0},T={n:0,ok:0,t:0};
  for(let i=0;i<7;i++){const d=days[dkey(Date.now()-i*864e5)];if(d){w.n+=d.n;w.ok+=d.ok;w.t+=d.t}}
  for(const m in MODES){if(src&&m!==src)continue;const x=stats.m[m];if(x){T.n+=x.n;T.ok+=x.ok;T.t+=x.t}}
@@ -734,7 +734,7 @@ document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.
 $('#startBtn').onclick=()=>{warm();startWorkout()};
 $('#tabc').addEventListener('change',e=>{const p=e.target.dataset.tog;if(!p)return;const ks=p.split('.'),o=ks.slice(0,-1).reduce((a,k)=>a[k],cfg);o[ks[ks.length-1]]=e.target.checked;save();if(/sync$/.test(p))render()});
 $('#tabc').addEventListener('click',e=>{const sm=e.target.closest('[data-sm]'),hm=e.target.closest('[data-hm]'),dm=e.target.closest('[data-dm]');
- if(sm){SM=sm.dataset.sm;render();return}if(hm){HM=hm.dataset.hm;render();return}if(dm){DM=dm.dataset.dm;render();return}
+ if(sm){SM=sm.dataset.sm;render();return}const lf=e.target.closest('[data-lhf]');if(lf){LHF=+lf.dataset.lhf;render();return}if(hm){HM=hm.dataset.hm;render();return}if(dm){DM=dm.dataset.dm;render();return}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  const n=cfg.n,iv=cfg.iv,ch=cfg.ch,sc=cfg.sc;
  if(a==='log:reset'){if(now()-logArm<4000){LOG=newLog();save();render();toast('Loggen är nollställd')}else{logArm=now();toast('Tryck igen för att nollställa loggen')}return}
