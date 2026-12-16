@@ -631,7 +631,9 @@ function pickPcs(){const st=cfg.keyStart==='A'?9:0,ord=[...Array(12).keys()].sor
   if(v==='#nat'){sel=new Set(NAT);sk=null}else if(v==='#none'){sel=new Set();sk=null}else if(v==='#maj'||v==='#min')kmin=v==='#min';
   else if(v[0]==='k'){sk={root:+v.slice(1),min:kmin};sel=new Set(Object.keys(keySp(sk)).map(Number))}
   else{const p=+v;sel.has(p)?sel.delete(p):sel.add(p)}const y=$('#sheet .panel').scrollTop;$('#shBody').innerHTML=html();$('#sheet .panel').scrollTop=y})}
-function openOwn(){const G=Object.assign({},cfg.n.ownG,{s:[...cfg.n.ownG.s]});let sel=new Set(cfg.n.own.length?cfg.n.own:[]);
+const ACC=[1,3,6,8,10],curPcs=()=>{const n=cfg.n;return new Set(n.notes==='all'?[...Array(12).keys()]:n.notes==='nat'?NAT:n.notes==='acc'?ACC:n.pcs)};
+function applyPcs(ps){const n=cfg.n,a=[...ps].sort((x,y)=>x-y),eq=b=>a.length===b.length&&b.every(x=>ps.has(x));if(a.length===12)n.notes='all';else if(eq(NAT))n.notes='nat';else if(eq(ACC))n.notes='acc';else{n.notes='pick';if(n.sk&&!eq(Object.keys(keySp(n.sk)).map(Number)))n.sk=null;n.pcs=a}}
+function openOwn(){const G=Object.assign({},cfg.n.ownG,{s:[...cfg.n.ownG.s]});let sel=new Set(cfg.n.own.length?cfg.n.own:[]),pcs=curPcs();
  const gen=()=>{sel=new Set();for(const s of G.s)for(let f=Math.min(G.lo,G.hi);f<=Math.max(G.lo,G.hi);f++)if(!G.mk||MARKED.includes(f))sel.add(K(s,f));G.edited=false};
  if(!sel.size)gen();
  const opts=v=>[...Array(13).keys()].map(f=>`<option value="${f}"${f===v?' selected':''}>${f}</option>`).join('');
@@ -642,17 +644,21 @@ function openOwn(){const G=Object.assign({},cfg.n.ownG,{s:[...cfg.n.ownG.s]});le
  <p class="hint">Finjustera på greppbrädan: tryck på en position för att lägga till eller ta bort den, eller på ett sträng- eller bandnummer för hela raden.</p>
  <div class="bd" id="ab" style="margin:6px auto 0"></div>
  <p class="prev" id="ocnt" style="text-align:center"></p>
- <div class="pillbar"><button class="pill" data-v="#all">Hela halsen</button><button class="pill" data-v="#none">Rensa</button><button class="pill pri" data-v="#ok">Använd området</button></div>`;
+ <div class="lh">Toner att öva på</div><p class="hint" style="margin-top:0">Frågor ställs bara om de toner som är valda här. Övriga toner i området tonas ner.</p>
+ <div class="chips">${[...Array(12).keys()].map(p=>`<button class="chip${pcs.has(p)?' on':''}" data-v="pc:${p}">${NAT.includes(p)?SHARP[p]:SHARP[p]+'/'+FLAT[p]}</button>`).join('')}</div>
+ <div class="pillbar" style="margin-top:10px;justify-content:flex-start"><button class="pill" data-v="#pall">Alla</button><button class="pill" data-v="#pnat">Bara stamtoner</button><button class="pill" data-v="#pacc">Bara förtecken</button></div>
+ <div class="lh">Området</div><div class="pillbar" style="margin-top:6px;justify-content:flex-start"><button class="pill" data-v="#all">Hela halsen</button><button class="pill" data-v="#none">Rensa</button><button class="pill pri" data-v="#ok">Använd området</button></div>`;
  const drawB=()=>{const host=$('#ab');if(!host)return;const w=Math.min(innerWidth-40,640);
   board(host,{lo:0,hi:12,labels:1,vert:port,box:port?{w:Math.min(w,320),h:Math.min(w,320)*2.05}:{w,h:w*.36},
-   cell:(s,f)=>sel.has(K(s,f))?{c:'d-tgt',t:dn(pcOf(s,f)),fs:.62}:null,
+   cell:(s,f)=>sel.has(K(s,f))?(pcs.has(pcOf(s,f))?{c:'d-tgt',t:dn(pcOf(s,f)),fs:.62}:{c:'d-heat',fill:'#2c2c2e',t:dn(pcOf(s,f)),fs:.62}):null,
    onCell:(s,f)=>{const k=K(s,f);sel.has(k)?sel.delete(k):sel.add(k);G.edited=true;drawB()},
    onString:s=>{const ks=[];for(let f=0;f<=12;f++)ks.push(K(s,f));const all=ks.every(k=>sel.has(k));ks.forEach(k=>all?sel.delete(k):sel.add(k));G.edited=true;drawB()},
    onFret:f=>{const ks=ALL.map(s=>K(s,f)),all=ks.every(k=>sel.has(k));ks.forEach(k=>all?sel.delete(k):sel.add(k));G.edited=true;drawB()}});
-  $('#ocnt').textContent=sel.size+' positioner valda'};
+  const nq=[...sel].filter(k=>pcs.has(pcOf(...P(k)))).length;$('#ocnt').textContent=sel.size+' positioner valda'+(nq<sel.size?` · ${nq} med valda toner`:'')};
  const full=()=>{$('#shBody').innerHTML=html();drawB()};
  openSheet('Eget område','',v=>{
-  if(v==='#ok'){if(!sel.size){toast('Välj minst en position');return}cfg.n.own=[...sel];cfg.n.ownG=G;cfg.n.area='own';save();closeSheet();render();return}
+  if(v==='#ok'){if(!sel.size){toast('Välj minst en position');return}if(!pcs.size){toast('Välj minst en ton');return}cfg.n.own=[...sel];cfg.n.ownG=G;cfg.n.area='own';applyPcs(pcs);save();closeSheet();render();return}
+  if(v.startsWith('pc:')||v==='#pall'||v==='#pnat'||v==='#pacc'){if(v==='#pall')pcs=new Set([...Array(12).keys()]);else if(v==='#pnat')pcs=new Set(NAT);else if(v==='#pacc')pcs=new Set(ACC);else{const p=+v.slice(3);pcs.has(p)?pcs.delete(p):pcs.add(p)}const y=$('#sheet .panel').scrollTop;full();$('#sheet .panel').scrollTop=y;return}
   if(v==='#all'){G.s=[...ALL];G.lo=0;G.hi=12;G.mk=false;gen()}else if(v==='#none'){G.s=[];sel=new Set();G.edited=true}
   else if(v[0]==='s'){const s=+v.slice(1),i=G.s.indexOf(s);i<0?G.s.push(s):G.s.splice(i,1);G.s.sort();gen()}full()});
  full();
