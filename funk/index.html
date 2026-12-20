@@ -640,7 +640,7 @@ function openOwn(){const G=Object.assign({},cfg.n.ownG,{s:[...cfg.n.ownG.s]});le
  if(!sel.size)gen();
  const opts=v=>[...Array(13).keys()].map(f=>`<option value="${f}"${f===v?' selected':''}>${f}</option>`).join('');
  const port=innerWidth<520;
- const html=()=>`<div class="lh">Strängar</div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${ALL.map(s=>`<button class="gb sm${G.s.includes(s)?' on':''}" style="height:58px;line-height:1.1" data-v="s${s}">${s}<br>${esc(dn(TUN[cfg.tun].m[s-1]%12))}</button>`).join('')}</div>
+ const html=()=>`<div class="lh">Strängar</div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${(port&&!cfg.lefty?[...ALL].reverse():ALL).map(s=>`<button class="gb sm${G.s.includes(s)?' on':''}" style="height:58px;line-height:1.1" data-v="s${s}">${s}<br>${esc(dn(TUN[cfg.tun].m[s-1]%12))}</button>`).join('')}</div>
  <div class="lh">Band</div><div style="display:flex;gap:10px;align-items:center"><span style="color:var(--mute)">från</span><select class="inp" id="olo" style="flex:1">${opts(G.lo)}</select><span style="color:var(--mute)">till</span><select class="inp" id="ohi" style="flex:1">${opts(G.hi)}</select></div>
  <label class="row" style="padding:12px 4px"><span>Bara markerade band (3, 5, 7, 9, 12)</span><input type="checkbox" class="tog" id="omk"${G.mk?' checked':''}></label>
  <p class="hint">Finjustera på greppbrädan: tryck på en position för att lägga till eller ta bort den, eller på ett sträng- eller bandnummer för hela raden.</p>
