@@ -78,7 +78,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 /* greppbräda */
 .bd svg{display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .d{stroke:#000;stroke-width:1.5}.d-tgt{fill:var(--acc)}.d-ok{fill:var(--ok)}.d-bad{fill:var(--bad)}.d-hint{fill:var(--acc);stroke:#fff;stroke-dasharray:4 3}
-.d-next{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:5 4}.wo.sync .skip,.wo.wait .skip{display:none}.nextb{margin-top:12px;height:54px;padding:0 34px;border-radius:27px;background:var(--acc);font-size:19px;font-weight:600}.wo.land .nextb{margin:0;height:44px}.hp.bt{gap:6px;letter-spacing:1px}.hp.bt i{width:9px;height:9px;border-radius:50%;background:#48484a;display:inline-block}.hp.bt i.on{background:var(--acc)}.hp.bt i.on.a{background:#fff}
+.d-next{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:5 4}.wo.sync .skip,.wo.wait .skip{display:none}.wo.land .wp.hasfb .skip{display:none}.wo.land .fbk{white-space:nowrap;min-width:0}.wo.land .wp:not(.hasfb) .fbk{display:none}.nextb{margin-top:12px;height:54px;padding:0 34px;border-radius:27px;background:var(--acc);font-size:19px;font-weight:600}.wo.land .nextb{margin:0;height:44px}.hp.bt{gap:6px;letter-spacing:1px}.hp.bt i{width:9px;height:9px;border-radius:50%;background:#48484a;display:inline-block}.hp.bt i.on{background:var(--acc)}.hp.bt i.on.a{background:#fff}
 .d-root{fill:#fff;stroke:var(--acc);stroke-width:3}.d-peek{fill:#fff;stroke:var(--acc);stroke-width:2.5}.d-heat{stroke:#000}
 .ring{fill:none;stroke:var(--acc);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:pl 1.3s ease-out infinite}
 @keyframes pl{from{transform:scale(.9);opacity:.9}to{transform:scale(1.7);opacity:0}}@media(prefers-reduced-motion:reduce){.ring{animation:none;opacity:0}}
@@ -460,7 +460,8 @@ const nfOn=(q,k)=>q.nf&&q.nf.get(k)>now();
 const findStrs=q=>new Set(q.targets.map(k=>P(k)[0])),findLeft=q=>findStrs(q).size-(q.fs?q.fs.size:0);
 function waitNext(q){q.complete=true;q.wait=true;W_.lock=true;renderWo()}
 function adv(q,ms){q.complete=true;if(W_.sy)return;if(manualOn()){if(q.type==='find')q.showAll=true;waitNext(q);return}setTimeout(()=>W_.q===q&&newQ(),ms)}
-function fb(t,ok){W_.fbt=t;W_.fbo=ok;const e=$('#wfb');if(e){e.textContent=t;e.className='fbk'+(ok===true?' ok':ok===false?' bad':'')}}
+function fb(t,ok){W_.fbt=t;W_.fbo=ok;const e=$('#wfb');if(e){e.textContent=t;e.className='fbk'+(ok===true?' ok':ok===false?' bad':'')}const w=$('#wp');if(w)w.classList.toggle('hasfb',!!t);clearTimeout(fbT);if(t)fbT=setTimeout(()=>{if(W_.fbt===t&&!W_.lock&&!(W_.sy&&W_._ci))fb('')},2200)}
+let fbT=0;
 function flashWrong(k,t,q){W_.flash={k,t};renderBoard();setTimeout(()=>{if(W_.flash&&W_.flash.k===k){W_.flash=null;if(W_.q===q)renderBoard()}},800)}
 function peek(s,f){const k=K(s,f);clearTimeout(W_.peek.get(k));pluck(midi(s,f));W_.peek.set(k,setTimeout(()=>{W_.peek.delete(k);if(W_.on)renderBoard()},2500));renderBoard()}
 function stepsDone(q,msg){W_.lock=true;q.showAll=true;fb(msg,true);renderWo();const ms=q.type==='scale'?(cfg.sc.names>0?cfg.sc.names*1000:0):D(true)+(q.type==='ivl'?1000:500);q.complete=true;if(manualOn()){waitNext(q);return}if(ms&&!W_.sy)setTimeout(()=>W_.q===q&&newQ(),ms)}
