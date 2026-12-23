@@ -446,8 +446,9 @@ function genQ(){const W=W_,kp=Array.from({length:12},pref),m=W.mode;let Q;
   W.nextRoot=abs?null:c.root<0?Math.floor(Math.random()*12):c.root;const dir=c.dir==='alt'?(W.lastDir==='up'?'down':'up'):c.dir;W.lastDir=dir;
   let str=0;if(c.str==='one'){W.scS=W.scS?(W.scS%6)+1:1+Math.floor(Math.random()*6);str=W.scS}
   const st=c.from<0?Math.floor(Math.random()*labs.length):Math.min(c.from,labs.length-1),rot=[...labs.slice(st),...labs.slice(0,st)];
-  const base=dir==='up'?rot:[rot[0],...rot.slice(1).reverse()],to=c.from<0&&typeof c.to==='number'?'oct':c.to;let seq;
-  if(to==='noret')seq=base;else if(typeof to==='number'){const e=labs[Math.min(to,labs.length-1)],ix=base.indexOf(e);seq=ix<=0?[...base,base[0]]:base.slice(0,ix+1)}else seq=[...base,base[0]];
+  const to=c.from<0&&typeof c.to==='number'?'oct':c.to,ix=typeof to==='number'?rot.indexOf(labs[Math.min(to,labs.length-1)]):-1,full=to!=='noret'&&ix<=0;let seq;
+  if(full){const base=dir==='up'?rot:[rot[0],...rot.slice(1).reverse()];seq=[...base,base[0]]}
+  else{const up=to==='noret'?rot:rot.slice(0,ix+1);seq=dir==='up'?up:[...up].reverse()}
   Q={type:'scale',sc,labs,root,rn:KEYN[root],dir,str,from:rot[0],st,abs,nm:sc[4]||{},seq,i:0,found:new Map()}}
  else if(m==='chord'&&cfg.ch.src==='one'){const c=cfg.ch,cur=W.oneNext||genOne(null);W.oneNext=genOne(cur);W.oneN=(W.oneN||0)+1;
   const ch={q:cur.q,dl:'1',semi:0},key=cur.root,root=key,rn=KEYN[key],labs=CH[ch.q].split(' ');let sel=labs.filter(l=>c.tones.includes(fnOf(l)));if(!sel.length)sel=labs;
