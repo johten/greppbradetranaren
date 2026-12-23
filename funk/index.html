@@ -78,7 +78,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 /* greppbräda */
 .bd svg{display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .d{stroke:#000;stroke-width:1.5}.d-tgt{fill:var(--acc)}.d-ok{fill:var(--ok)}.d-bad{fill:var(--bad)}.d-hint{fill:var(--acc);stroke:#fff;stroke-dasharray:4 3}
-.d-next{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:5 4}.wo.sync .skip,.wo.wait .skip{display:none}.wo.land .wp.hasfb .skip{display:none}.wo.land .fbk{white-space:nowrap;min-width:0}.wo.land .wp:not(.hasfb) .fbk{display:none}.nextb{margin-top:12px;height:54px;padding:0 34px;border-radius:27px;background:var(--acc);font-size:19px;font-weight:600}.wo.land .nextb{margin:0;height:44px}.hp.bt{gap:6px;letter-spacing:1px}.hp.bt i{width:9px;height:9px;border-radius:50%;background:#48484a;display:inline-block}.hp.bt i.on{background:var(--acc)}.hp.bt i.on.a{background:#fff}
+.d-next{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:5 4}.wo.sync .skip,.wo.wait .skip{display:none}.wo.land .wp.hasfb .skip{display:none}.wo.land:not(.chq) #wp{flex-wrap:nowrap;overflow:hidden}.wo.land #wp>*{flex-shrink:0}.wo.land #wp>.ttl{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wo.land .wp>.steps{flex-wrap:nowrap}.wo.land .fbk{white-space:nowrap;min-width:0}.wo.land .wp:not(.hasfb) .fbk{display:none}.nextb{margin-top:12px;height:54px;padding:0 34px;border-radius:27px;background:var(--acc);font-size:19px;font-weight:600}.wo.land .nextb{margin:0;height:44px}.hp.bt{gap:6px;letter-spacing:1px}.hp.bt i{width:9px;height:9px;border-radius:50%;background:#48484a;display:inline-block}.hp.bt i.on{background:var(--acc)}.hp.bt i.on.a{background:#fff}
 .d-root{fill:#fff;stroke:var(--acc);stroke-width:3}.d-peek{fill:#fff;stroke:var(--acc);stroke-width:2.5}.d-heat{stroke:#000}
 .ring{fill:none;stroke:var(--acc);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:pl 1.3s ease-out infinite}
 @keyframes pl{from{transform:scale(.9);opacity:.9}to{transform:scale(1.7);opacity:0}}@media(prefers-reduced-motion:reduce){.ring{animation:none;opacity:0}}
@@ -567,9 +567,9 @@ function renderBoard(){const q=W_.q,host=$('#wb'),port=isPort();const m=W_.mode,
  const r=host.getBoundingClientRect(),cs=getComputedStyle(host),pw=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ph=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
  const box=port?{w:Math.min(pw,ph*.42),h:ph}:{w:pw,h:Math.min(ph,pw*.55)};
  board(host,{lo:0,hi,vert:port,box,cell:cellPlay,onCell:tap,dimF:q&&q.str?(s=>s!==q.str):null})}
-function renderWo(){if(!W_.on)return;const w=$('#wo'),port=isPort();w.classList.toggle('wait',!!(W_.q&&W_.q.wait));w.classList.toggle('port',port);w.classList.toggle('land',!port);
+function renderWo(){if(!W_.on)return;const w=$('#wo'),port=isPort();w.classList.toggle('wait',!!(W_.q&&W_.q.wait));w.classList.toggle('chq',!!(W_.q&&W_.q.type==='chord'));w.classList.toggle('port',port);w.classList.toggle('land',!port);
  if(port){$('#wb').style.width=Math.round(Math.min(innerWidth*.56,innerHeight*.42))+'px'}else $('#wb').style.width='';
- hud();renderPrompt();const hr=$('#hud').getBoundingClientRect(),hw=hr.right;$('#wb').style.paddingTop='';if(port){const wr=$('#wb').getBoundingClientRect();if(hr.right>wr.left+4)$('#wb').style.paddingTop=Math.round(hr.bottom-wr.top+8)+'px'}$('#wp').style.paddingLeft=port?'':Math.round(hw+14)+'px';$('#wp').style.paddingRight=port?'':Math.round(hw*.4+14)+'px';renderBoard()}
+ hud();renderPrompt();const hr=$('#hud').getBoundingClientRect(),hw=hr.right;$('#wb').style.paddingTop='';if(port){const wr=$('#wb').getBoundingClientRect();if(hr.right>wr.left+4)$('#wb').style.paddingTop=Math.round(hr.bottom-wr.top+8)+'px'}$('#wp').style.paddingLeft=port?'':Math.round(hw+14)+'px';$('#wp').style.paddingRight=port?'':'14px';renderBoard()}
 /* knappar i övningen hanteras vid pointerup (pålitligt i iOS); click är reserv */
 let woPd=null,woPu=0;
 $('#wo').addEventListener('pointerdown',e=>{woPd={x:e.clientX,y:e.clientY,t:now()}});
